@@ -14,6 +14,7 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.build_type }} APK
+    if: ${{ !startsWith(github.ref_name, 'dev') || matrix.build_type == 'Release' }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

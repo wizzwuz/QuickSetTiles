@@ -322,12 +322,18 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                             val cmdToRun: String
                             val shouldCollapse: Boolean
                             if (item.multiShellSteps.isNotEmpty()) {
-                                val stepIndex = item.currentMultiShellIndex.coerceAtLeast(0) % item.multiShellSteps.size
+                                val stepIndex = if (!item.multiShellHasExecutedFirst) {
+                                    0
+                                } else {
+                                    (item.currentMultiShellIndex.coerceAtLeast(0) + 1) % item.multiShellSteps.size
+                                }
                                 val step = item.multiShellSteps[stepIndex]
                                 cmdToRun = step.command
                                 shouldCollapse = step.collapsePanel
-                                val nextIndex = (stepIndex + 1) % item.multiShellSteps.size
-                                val updatedItem = item.copy(currentMultiShellIndex = nextIndex)
+                                val updatedItem = item.copy(
+                                    currentMultiShellIndex = stepIndex,
+                                    multiShellHasExecutedFirst = true
+                                )
                                 repo.saveTile(updatedItem)
                                 mainHandler.post { updateTileState() }
                             } else {
