@@ -12,26 +12,26 @@ permissions:
   contents: write
 
 jobs:
+  prepare-matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        run: |
+          if [[ "${{ github.ref_name }}" == dev* ]]; then
+            echo 'matrix={"include":[{"build_type":"Release","task":"assembleRelease","artifact_name":"QuickSetTiles-release-apk","artifact_path":"app/build/outputs/apk/release/*.apk"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'matrix={"include":[{"build_type":"Release","task":"assembleRelease","artifact_name":"QuickSetTiles-release-apk","artifact_path":"app/build/outputs/apk/release/*.apk"},{"build_type":"Debug","task":"assembleDebug","artifact_name":"QuickSetTiles-debug-apk","artifact_path":"app/build/outputs/apk/debug/*.apk"},{"build_type":"FDroid","task":"assembleRelease","artifact_name":"QuickSetTiles-fdroid-apk","artifact_path":"app/build/outputs/apk/release/*.apk"}]}' >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build ${{ matrix.build_type }} APK
-    if: ${{ !startsWith(github.ref_name, 'dev') || matrix.build_type == 'Release' }}
+    needs: prepare-matrix
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - build_type: Release
-            task: assembleRelease
-            artifact_name: QuickSetTiles-release-apk
-            artifact_path: app/build/outputs/apk/release/*.apk
-          - build_type: Debug
-            task: assembleDebug
-            artifact_name: QuickSetTiles-debug-apk
-            artifact_path: app/build/outputs/apk/debug/*.apk
-          - build_type: FDroid
-            task: assembleRelease
-            artifact_name: QuickSetTiles-fdroid-apk
-            artifact_path: app/build/outputs/apk/release/*.apk
+      matrix: ${{ fromJson(needs.prepare-matrix.outputs.matrix) }}
 
     steps:
     - name: Checkout Code
