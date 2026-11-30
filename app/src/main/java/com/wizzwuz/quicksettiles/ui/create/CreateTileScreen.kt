@@ -375,6 +375,8 @@ fun CreateTileScreen(
                     collapseOnTap = collapseOnTap,
                     showPopups = showPopups,
                     multiShellSteps = multiShellSteps,
+                    currentMultiShellIndex = if (initialTile?.multiShellSteps != multiShellSteps) 0 else initialTile.currentMultiShellIndex,
+                    multiShellHasExecutedFirst = if (initialTile?.multiShellSteps != multiShellSteps) false else initialTile.multiShellHasExecutedFirst,
                     allowOnLockScreen = allowOnLockScreen,
                     hideFromLockScreen = hideFromLockScreen,
                     onTileName = when (visualState) {
@@ -1660,7 +1662,9 @@ fun EditTileSheet(
                             offIconConfig = itemOffIconConfig,
                             collapseCollectionOnClick = itemCollapseCollectionOnClick,
                             showPopups = itemShowPopups,
-                            multiShellSteps = itemMultiShellSteps
+                            multiShellSteps = itemMultiShellSteps,
+                            currentMultiShellIndex = 0,
+                            multiShellHasExecutedFirst = false
                         )
                     )
                 },
@@ -2774,7 +2778,9 @@ fun CollectionCreatorScreen(
                     visualState = first?.visualState ?: editingItem.visualState,
                     iconConfig = first?.iconConfig ?: editingItem.iconConfig,
                     showPopups = popups,
-                    multiShellSteps = steps
+                    multiShellSteps = steps,
+                    currentMultiShellIndex = 0,
+                    multiShellHasExecutedFirst = false
                 )
                 val idx = collectionItems.indexOfFirst { it.id == updated.id }
                 if (idx >= 0) {
@@ -2915,7 +2921,9 @@ fun CollectionCreatorScreen(
                     offIconConfig = offIcon,
                     collapseCollectionOnClick = collapseOnTap,
                     showPopups = popups,
-                    multiShellSteps = steps
+                    multiShellSteps = steps,
+                    currentMultiShellIndex = 0,
+                    multiShellHasExecutedFirst = false
                 )
                 collectionItems.add(item)
             }

@@ -128,6 +128,7 @@ data class TileItem(
     val showPopups: Boolean = false,
     val multiShellSteps: List<ShellStep> = emptyList(),
     val currentMultiShellIndex: Int = 0,
+    val multiShellHasExecutedFirst: Boolean = false,
     val allowOnLockScreen: Boolean = true,
     val hideFromLockScreen: Boolean = false
 ) {
@@ -161,6 +162,7 @@ data class TileItem(
             multiShellSteps.forEach { stepsArray.put(it.toJson()) }
             put("multiShellSteps", stepsArray)
             put("currentMultiShellIndex", currentMultiShellIndex)
+            put("multiShellHasExecutedFirst", multiShellHasExecutedFirst)
             put("allowOnLockScreen", allowOnLockScreen)
             put("hideFromLockScreen", hideFromLockScreen)
         }
@@ -207,6 +209,7 @@ data class TileItem(
                 showPopups = json.optBoolean("showPopups", false),
                 multiShellSteps = stepsList,
                 currentMultiShellIndex = json.optInt("currentMultiShellIndex", 0),
+                multiShellHasExecutedFirst = json.optBoolean("multiShellHasExecutedFirst", false),
                 allowOnLockScreen = json.optBoolean("allowOnLockScreen", true),
                 hideFromLockScreen = json.optBoolean("hideFromLockScreen", false)
             )
