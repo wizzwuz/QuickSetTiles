@@ -597,172 +597,194 @@ fun FullscreenScriptEditorDialog(
     selectedMode: ShellMode = ShellMode.AUTO,
     onDismissAndSave: (String) -> Unit
 ) {
-    var script by remember { mutableStateOf(initialScript) }
-    var currentMode by remember { mutableStateOf(selectedMode) }
+    var script by remember(initialScript) { mutableStateOf(initialScript) }
+    var currentMode by remember(selectedMode) { mutableStateOf(selectedMode) }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     var isTesting by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<CommandResult?>(null) }
 
-    BackHandler {
-        onDismissAndSave(script)
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+    Dialog(
+        onDismissRequest = { onDismissAndSave(script) },
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
     ) {
-        Scaffold(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.ime),
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(title, maxLines = 1, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(
-                                "Fullscreen Script Editor",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { onDismissAndSave(script) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back & Save")
-                        }
-                    },
-                    actions = {
-                        Button(
-                            onClick = { onDismissAndSave(script) },
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                            modifier = Modifier.padding(end = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Save", fontSize = 13.sp)
-                        }
-                    }
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.apply {
+                setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT
                 )
+                @Suppress("DEPRECATION")
+                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             }
-        ) { innerPadding ->
-            Column(
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    .imePadding(),
+                containerColor = MaterialTheme.colorScheme.surface,
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Column {
+                                Text(title, maxLines = 1, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "Fullscreen Script Editor",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { onDismissAndSave(script) }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back & Save")
+                            }
+                        },
+                        actions = {
+                            Button(
+                                onClick = { onDismissAndSave(script) },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Save", fontSize = 13.sp)
+                            }
+                        }
+                    )
+                }
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    OutlinedButton(
-                        onClick = {
-                            if (script.isNotBlank() && !isTesting) {
-                                isTesting = true
-                                testResult = null
-                                coroutineScope.launch {
-                                    val res = ShizukuHelper.executeCommand(script.trim(), currentMode)
-                                    testResult = res
-                                    isTesting = false
-                                    if (res.output.isNotBlank()) {
-                                        val lines = res.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                                        for (line in lines) {
-                                            PopupToastHelper.showToast(context, line)
-                                            if (lines.size > 1) {
-                                                kotlinx.coroutines.delay(1200)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(
+                            onClick = {
+                                if (script.isNotBlank() && !isTesting) {
+                                    isTesting = true
+                                    testResult = null
+                                    coroutineScope.launch {
+                                        val res = ShizukuHelper.executeCommand(script.trim(), currentMode)
+                                        testResult = res
+                                        isTesting = false
+                                        if (res.output.isNotBlank()) {
+                                            val lines = res.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                                            for (line in lines) {
+                                                PopupToastHelper.showToast(context, line)
+                                                if (lines.size > 1) {
+                                                    kotlinx.coroutines.delay(1200)
+                                                }
                                             }
                                         }
                                     }
                                 }
+                            },
+                            enabled = script.isNotBlank() && !isTesting,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            if (isTesting) {
+                                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Running...", fontSize = 11.sp)
+                            } else {
+                                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Test Script", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                        },
-                        enabled = script.isNotBlank() && !isTesting,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        if (isTesting) {
-                            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Running...", fontSize = 11.sp)
-                        } else {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Test Script", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ShellMode.values().forEach { mode ->
-                        FilterChip(
-                            selected = currentMode == mode,
-                            onClick = { currentMode = mode },
-                            label = { Text(mode.name, fontSize = 11.sp) }
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = script,
-                    onValueChange = {
-                        script = it
-                        testResult = null
-                    },
-                    placeholder = { Text("echo 'Hello'\ninput tap 500 500\npm list packages") },
-                    textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-
-                testResult?.let { result ->
-                    val isSuccess = result.exitCode == 0
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSuccess)
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                            else
-                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
-                        ),
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 140.dp)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Column(
+                        ShellMode.values().forEach { mode ->
+                            FilterChip(
+                                selected = currentMode == mode,
+                                onClick = { currentMode = mode },
+                                label = { Text(mode.name, fontSize = 11.sp) }
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = script,
+                        onValueChange = {
+                            script = it
+                            testResult = null
+                        },
+                        placeholder = { Text("echo 'Hello'\ninput tap 500 500\npm list packages") },
+                        textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    )
+
+                    testResult?.let { result ->
+                        val isSuccess = result.exitCode == 0
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSuccess)
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                                else
+                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                            ),
                             modifier = Modifier
-                                .padding(8.dp)
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                .fillMaxWidth()
+                                .heightIn(max = 140.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Column(
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                    )
+                                    Text(
+                                        text = "${result.executionMode} • ${result.durationMs}ms",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
-                                    text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
-                                    fontWeight = FontWeight.Bold,
+                                    text = if (result.output.isNotBlank()) result.output else "(No output produced)",
+                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
-                                    color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                                )
-                                Text(
-                                    text = "${result.executionMode} • ${result.durationMs}ms",
-                                    fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            Text(
-                                text = if (result.output.isNotBlank()) result.output else "(No output produced)",
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
                         }
                     }
                 }
@@ -771,7 +793,7 @@ fun FullscreenScriptEditorDialog(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ShellCommandInputField(
     label: String,
@@ -790,16 +812,14 @@ fun ShellCommandInputField(
     var showFullscreenEditor by remember { mutableStateOf(false) }
 
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    val imeInsets = WindowInsets.ime
-    val density = LocalDensity.current
-    val isImeVisible = remember(imeInsets, density) {
-        imeInsets.getBottom(density) > 0
-    }
+    val isImeVisible = WindowInsets.isImeVisible
 
-    LaunchedEffect(isImeVisible) {
-        if (isImeVisible) {
+    LaunchedEffect(isImeVisible, showFullscreenEditor) {
+        if (isImeVisible && !showFullscreenEditor) {
             kotlinx.coroutines.delay(120)
-            bringIntoViewRequester.bringIntoView()
+            try {
+                bringIntoViewRequester.bringIntoView()
+            } catch (_: Throwable) {}
         }
     }
 
@@ -853,10 +873,12 @@ fun ShellCommandInputField(
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { focusState ->
-                    if (focusState.isFocused) {
+                    if (focusState.isFocused && !showFullscreenEditor) {
                         coroutineScope.launch {
                             kotlinx.coroutines.delay(100)
-                            bringIntoViewRequester.bringIntoView()
+                            try {
+                                bringIntoViewRequester.bringIntoView()
+                            } catch (_: Throwable) {}
                         }
                     }
                 }

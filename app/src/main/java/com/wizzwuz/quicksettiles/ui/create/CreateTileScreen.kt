@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wizzwuz.quicksettiles.model.HoldTileAction
+import com.wizzwuz.quicksettiles.model.HoldTileMode
 import com.wizzwuz.quicksettiles.model.IconConfig
 import com.wizzwuz.quicksettiles.data.TileRepository
 import com.wizzwuz.quicksettiles.model.IconSourceType
@@ -141,6 +143,9 @@ fun CreateTileScreen(
     var allowOnLockScreen by rememberSaveable { mutableStateOf(initialTile?.allowOnLockScreen ?: true) }
     var hideFromLockScreen by rememberSaveable { mutableStateOf(initialTile?.hideFromLockScreen ?: false) }
     var isLockScreenOptionsExpanded by rememberSaveable { mutableStateOf(false) }
+    var holdTileMode by rememberSaveable { mutableStateOf(initialTile?.holdTileMode ?: HoldTileMode.EDIT_TILE) }
+    var holdTileAction by rememberSaveable(stateSaver = NullableHoldTileActionSaver) { mutableStateOf(initialTile?.holdTileAction) }
+    val holdTileUiState = rememberHoldTileUiState()
     var currentToggleOn by rememberSaveable { mutableStateOf(initialTile?.currentToggleOn ?: true) }
     var onTileName by rememberSaveable { mutableStateOf(initialTile?.onTileName ?: "") }
     var offTileName by rememberSaveable { mutableStateOf(initialTile?.offTileName ?: "") }
@@ -183,6 +188,8 @@ fun CreateTileScreen(
             collapseOnTap = initialTile.collapseOnTap
             allowOnLockScreen = initialTile.allowOnLockScreen
             hideFromLockScreen = initialTile.hideFromLockScreen
+            holdTileMode = initialTile.holdTileMode
+            holdTileAction = initialTile.holdTileAction
             currentToggleOn = initialTile.currentToggleOn
             onTileName = initialTile.onTileName
             offTileName = initialTile.offTileName
@@ -362,7 +369,9 @@ fun CreateTileScreen(
                     showPopups = showPopups,
                     multiShellSteps = multiShellSteps,
                     allowOnLockScreen = allowOnLockScreen,
-                    hideFromLockScreen = hideFromLockScreen
+                    hideFromLockScreen = hideFromLockScreen,
+                    holdTileMode = holdTileMode,
+                    holdTileAction = holdTileAction
                 )).copy(
                     name = finalName,
                     type = selectedType!!,
@@ -379,6 +388,8 @@ fun CreateTileScreen(
                     multiShellHasExecutedFirst = if (initialTile?.multiShellSteps != multiShellSteps) false else initialTile.multiShellHasExecutedFirst,
                     allowOnLockScreen = allowOnLockScreen,
                     hideFromLockScreen = hideFromLockScreen,
+                    holdTileMode = holdTileMode,
+                    holdTileAction = holdTileAction,
                     onTileName = when (visualState) {
                         TileVisualState.TOGGLE -> if (onTileName.isNotBlank() && onTileName != initialTile?.name) onTileName.trim() else finalName
                         else -> finalName
@@ -801,8 +812,8 @@ fun CreateTileScreen(
                 }
             }
 
-            // --- TILE BEHAVIOR AND APPEARANCE (ENABLED, DISABLED, OR BOTH) ---
-            if (selectedType != null && selectedType != TileType.SHELL) {
+            // --- TILE BEHAVIOR AND APPEARANCE (ENABLED, DISABLED, OR BOTH + HOLD QUICKTILE) ---
+            if (selectedType != null) {
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
@@ -819,196 +830,227 @@ fun CreateTileScreen(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text(
-                            text = "Choose whether this tile appears enabled, disabled, or toggles between both states on tap",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilterChip(
-                                selected = visualState == TileVisualState.ENABLED,
-                                onClick = { visualState = TileVisualState.ENABLED },
-                                label = { Text("Enabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-                                modifier = Modifier.weight(1f)
+                        if (selectedType != TileType.SHELL) {
+                            Text(
+                                text = "Choose whether this tile appears enabled, disabled, or toggles between both states on tap",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            FilterChip(
-                                selected = visualState == TileVisualState.DISABLED,
-                                onClick = { visualState = TileVisualState.DISABLED },
-                                label = { Text("Disabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-                                modifier = Modifier.weight(1f)
-                            )
-                            FilterChip(
-                                selected = visualState == TileVisualState.TOGGLE,
-                                onClick = { visualState = TileVisualState.TOGGLE },
-                                label = { Text("Both", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-                                modifier = Modifier.weight(1f)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = visualState == TileVisualState.ENABLED,
+                                    onClick = { visualState = TileVisualState.ENABLED },
+                                    label = { Text("Enabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                FilterChip(
+                                    selected = visualState == TileVisualState.DISABLED,
+                                    onClick = { visualState = TileVisualState.DISABLED },
+                                    label = { Text("Disabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                FilterChip(
+                                    selected = visualState == TileVisualState.TOGGLE,
+                                    onClick = { visualState = TileVisualState.TOGGLE },
+                                    label = { Text("Both", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
-                    }
-                }
-            }
-
-            // --- COLLAPSE PANEL ON CLICK (BELOW TILE CATEGORIES) ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { collapseOnTap = !collapseOnTap }
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(
-                            text = "Collapse panel on click",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
+                        HoldTileOptionSection(
+                            holdTileMode = holdTileMode,
+                            holdTileAction = holdTileAction,
+                            onModeChange = { holdTileMode = it },
+                            onOpenCustomPicker = { holdTileUiState.showTypePicker = true },
+                            onExpandShellPreview = {
+                                val action = holdTileAction
+                                if (action?.type == TileType.SHELL) {
+                                    when {
+                                        action.multiShellSteps.isNotEmpty() -> holdTileUiState.showMultipleShellDialog = true
+                                        action.visualState == TileVisualState.TOGGLE -> holdTileUiState.showShellDialog = true
+                                        else -> holdTileUiState.showShellFullscreenEditor = true
+                                    }
+                                }
+                            },
+                            onEditShellAction = {
+                                val action = holdTileAction
+                                if (action?.type == TileType.SHELL) {
+                                    if (action.multiShellSteps.isNotEmpty()) {
+                                        holdTileUiState.showMultipleShellDialog = true
+                                    } else {
+                                        holdTileUiState.showShellDialog = true
+                                    }
+                                }
+                            }
                         )
                     }
-                    Switch(
-                        checked = collapseOnTap,
-                        onCheckedChange = { collapseOnTap = it }
-                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // --- ALLOW ON LOCK SCREEN (BELOW COLLAPSE PANEL ON CLICK) ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth()
+            // Equal, minimal spacing between Collapse panel on click, Allow on lock screen, and Save Changes
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                // --- COLLAPSE PANEL ON CLICK (BELOW TILE CATEGORIES) ---
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                if (!allowOnLockScreen) {
-                                    isLockScreenOptionsExpanded = !isLockScreenOptionsExpanded
-                                } else {
-                                    allowOnLockScreen = false
-                                    isLockScreenOptionsExpanded = true
-                                }
-                            }
+                            .clickable { collapseOnTap = !collapseOnTap }
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = "Allow on lock screen",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                if (!allowOnLockScreen) {
-                                    Icon(
-                                        imageVector = if (isLockScreenOptionsExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (allowOnLockScreen) {
-                                    "Custom quick tile can be accessed from lock screen"
-                                } else {
-                                    "Tile cannot be accessed from lock screen without unlocking"
-                                },
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "Collapse panel on click",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                         Switch(
-                            checked = allowOnLockScreen,
-                            onCheckedChange = { isChecked ->
-                                allowOnLockScreen = isChecked
-                                if (isChecked) {
-                                    isLockScreenOptionsExpanded = false
-                                    hideFromLockScreen = false
-                                } else {
-                                    isLockScreenOptionsExpanded = true
-                                }
-                            }
+                            checked = collapseOnTap,
+                            onCheckedChange = { collapseOnTap = it }
                         )
                     }
+                }
 
-                    // Dropdown menu option: "Hide from lock screen"
-                    AnimatedVisibility(
-                        visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
-                    ) {
-                        Column(
+                // --- ALLOW ON LOCK SCREEN (BELOW COLLAPSE PANEL ON CLICK) ---
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .clickable {
+                                    if (!allowOnLockScreen) {
+                                        isLockScreenOptionsExpanded = !isLockScreenOptionsExpanded
+                                    } else {
+                                        allowOnLockScreen = false
+                                        isLockScreenOptionsExpanded = true
+                                    }
+                                }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(bottom = 12.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { hideFromLockScreen = !hideFromLockScreen },
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Text(
-                                        text = "Hide from lock screen",
-                                        fontSize = 13.sp,
+                                        text = "Allow on lock screen",
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "Custom quick tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    if (!allowOnLockScreen) {
+                                        Icon(
+                                            imageVector = if (isLockScreenOptionsExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = if (allowOnLockScreen) {
+                                        "Custom quick tile can be accessed from lock screen"
+                                    } else {
+                                        "Tile cannot be accessed from lock screen without unlocking"
+                                    },
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = allowOnLockScreen,
+                                onCheckedChange = { isChecked ->
+                                    allowOnLockScreen = isChecked
+                                    if (isChecked) {
+                                        isLockScreenOptionsExpanded = false
+                                        hideFromLockScreen = false
+                                    } else {
+                                        isLockScreenOptionsExpanded = true
+                                    }
+                                }
+                            )
+                        }
+
+                        // Dropdown menu option: "Hide from lock screen"
+                        AnimatedVisibility(
+                            visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                            ) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { hideFromLockScreen = !hideFromLockScreen },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                        Text(
+                                            text = "Hide from lock screen",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "Custom quick tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = hideFromLockScreen,
+                                        onCheckedChange = { hideFromLockScreen = it }
                                     )
                                 }
-                                Switch(
-                                    checked = hideFromLockScreen,
-                                    onCheckedChange = { hideFromLockScreen = it }
-                                )
                             }
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = saveTileAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.Save, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(if (initialTile == null) "Create Quick Tile" else "Save Changes", fontSize = 16.sp)
+                Button(
+                    onClick = saveTileAction,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.Save, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (initialTile == null) "Create Quick Tile" else "Save Changes", fontSize = 16.sp)
+                }
             }
         }
     }
@@ -1286,6 +1328,20 @@ fun CreateTileScreen(
             }
         )
     }
+
+    HoldTileActionOverlayHost(
+        uiState = holdTileUiState,
+        holdTileAction = holdTileAction,
+        onActionConfigured = { configured ->
+            holdTileAction = configured
+            holdTileMode = HoldTileMode.CUSTOM
+        },
+        onCancelTypePicker = {
+            if (holdTileAction == null) {
+                holdTileMode = HoldTileMode.EDIT_TILE
+            }
+        }
+    )
         }
     }
 }
@@ -1786,6 +1842,9 @@ fun CollectionCreatorScreen(
     var allowOnLockScreen by rememberSaveable { mutableStateOf(initialTile?.allowOnLockScreen ?: true) }
     var hideFromLockScreen by rememberSaveable { mutableStateOf(initialTile?.hideFromLockScreen ?: false) }
     var isLockScreenOptionsExpanded by rememberSaveable { mutableStateOf(false) }
+    var holdTileMode by rememberSaveable { mutableStateOf(initialTile?.holdTileMode ?: HoldTileMode.EDIT_TILE) }
+    var holdTileAction by rememberSaveable(stateSaver = NullableHoldTileActionSaver) { mutableStateOf(initialTile?.holdTileAction) }
+    val holdTileUiState = rememberHoldTileUiState()
     var tilesPerRow by rememberSaveable { mutableIntStateOf(initialTile?.tilesPerRow ?: 3) }
     var tilesPerRowInput by rememberSaveable { mutableStateOf((initialTile?.tilesPerRow ?: 3).toString()) }
     var isCollectionCustomizeExpanded by rememberSaveable { mutableStateOf(false) }
@@ -1993,7 +2052,9 @@ fun CollectionCreatorScreen(
                 tilesPerRow = tilesPerRow,
                 visualState = collectionVisualState,
                 allowOnLockScreen = allowOnLockScreen,
-                hideFromLockScreen = hideFromLockScreen
+                hideFromLockScreen = hideFromLockScreen,
+                holdTileMode = holdTileMode,
+                holdTileAction = holdTileAction
             )).copy(
                 name = collectionName.ifBlank { "My Collection" },
                 type = TileType.COLLECTION,
@@ -2004,7 +2065,9 @@ fun CollectionCreatorScreen(
                 tilesPerRow = tilesPerRow,
                 visualState = collectionVisualState,
                 allowOnLockScreen = allowOnLockScreen,
-                hideFromLockScreen = hideFromLockScreen
+                hideFromLockScreen = hideFromLockScreen,
+                holdTileMode = holdTileMode,
+                holdTileAction = holdTileAction
             )
             onSaveCollection(collectionTile, collectionItems.toList())
         }
@@ -2552,7 +2615,7 @@ fun CollectionCreatorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Column {
                         Text(
@@ -2583,154 +2646,184 @@ fun CollectionCreatorScreen(
                             )
                         }
                     }
-                }
-            }
-
-            // Bottom-most choice in bottom section: "Collapse panel on click"
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { collapseOnTap = !collapseOnTap },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Collapse panel on click",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "Collapse quick settings notification shade when collection tile is tapped",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Switch(
-                        checked = collapseOnTap,
-                        onCheckedChange = { collapseOnTap = it }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    HoldTileOptionSection(
+                        holdTileMode = holdTileMode,
+                        holdTileAction = holdTileAction,
+                        onModeChange = { holdTileMode = it },
+                        onOpenCustomPicker = { holdTileUiState.showTypePicker = true },
+                        onExpandShellPreview = {
+                            val action = holdTileAction
+                            if (action?.type == TileType.SHELL) {
+                                when {
+                                    action.multiShellSteps.isNotEmpty() -> holdTileUiState.showMultipleShellDialog = true
+                                    action.visualState == TileVisualState.TOGGLE -> holdTileUiState.showShellDialog = true
+                                    else -> holdTileUiState.showShellFullscreenEditor = true
+                                }
+                            }
+                        },
+                        onEditShellAction = {
+                            val action = holdTileAction
+                            if (action?.type == TileType.SHELL) {
+                                if (action.multiShellSteps.isNotEmpty()) {
+                                    holdTileUiState.showMultipleShellDialog = true
+                                } else {
+                                    holdTileUiState.showShellDialog = true
+                                }
+                            }
+                        }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // --- ALLOW ON LOCK SCREEN (BELOW COLLAPSE PANEL ON CLICK) ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                // Bottom-most choice in bottom section: "Collapse panel on click"
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { collapseOnTap = !collapseOnTap },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                if (!allowOnLockScreen) {
-                                    isLockScreenOptionsExpanded = !isLockScreenOptionsExpanded
-                                } else {
-                                    allowOnLockScreen = false
-                                    isLockScreenOptionsExpanded = true
-                                }
-                            }
                             .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = "Allow on lock screen",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                if (!allowOnLockScreen) {
-                                    Icon(
-                                        imageVector = if (isLockScreenOptionsExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (allowOnLockScreen) {
-                                    "Custom collection tile can be accessed from lock screen"
-                                } else {
-                                    "Collection tile cannot be accessed from lock screen without unlocking"
-                                },
+                                text = "Collapse panel on click",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Collapse quick settings notification shade when collection tile is tapped",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
-                            checked = allowOnLockScreen,
-                            onCheckedChange = { isChecked ->
-                                allowOnLockScreen = isChecked
-                                if (isChecked) {
-                                    isLockScreenOptionsExpanded = false
-                                    hideFromLockScreen = false
-                                } else {
-                                    isLockScreenOptionsExpanded = true
-                                }
-                            }
+                            checked = collapseOnTap,
+                            onCheckedChange = { collapseOnTap = it }
                         )
                     }
+                }
 
-                    // Dropdown menu option: "Hide from lock screen"
-                    AnimatedVisibility(
-                        visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
-                        enter = expandVertically() + fadeIn(),
-                        exit = shrinkVertically() + fadeOut()
-                    ) {
-                        Column(
+                // --- ALLOW ON LOCK SCREEN (BELOW COLLAPSE PANEL ON CLICK) ---
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .clickable {
+                                    if (!allowOnLockScreen) {
+                                        isLockScreenOptionsExpanded = !isLockScreenOptionsExpanded
+                                    } else {
+                                        allowOnLockScreen = false
+                                        isLockScreenOptionsExpanded = true
+                                    }
+                                }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(bottom = 12.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { hideFromLockScreen = !hideFromLockScreen },
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Text(
-                                        text = "Hide from lock screen",
-                                        fontSize = 13.sp,
+                                        text = "Allow on lock screen",
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "Custom collection tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
-                                        fontSize = 11.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    if (!allowOnLockScreen) {
+                                        Icon(
+                                            imageVector = if (isLockScreenOptionsExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = if (allowOnLockScreen) {
+                                        "Custom collection tile can be accessed from lock screen"
+                                    } else {
+                                        "Collection tile cannot be accessed from lock screen without unlocking"
+                                    },
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = allowOnLockScreen,
+                                onCheckedChange = { isChecked ->
+                                    allowOnLockScreen = isChecked
+                                    if (isChecked) {
+                                        isLockScreenOptionsExpanded = false
+                                        hideFromLockScreen = false
+                                    } else {
+                                        isLockScreenOptionsExpanded = true
+                                    }
+                                }
+                            )
+                        }
+
+                        // Dropdown menu option: "Hide from lock screen"
+                        AnimatedVisibility(
+                            visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                            ) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { hideFromLockScreen = !hideFromLockScreen },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                        Text(
+                                            text = "Hide from lock screen",
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "Custom collection tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = hideFromLockScreen,
+                                        onCheckedChange = { hideFromLockScreen = it }
                                     )
                                 }
-                                Switch(
-                                    checked = hideFromLockScreen,
-                                    onCheckedChange = { hideFromLockScreen = it }
-                                )
                             }
                         }
                     }
@@ -2975,6 +3068,21 @@ fun CollectionCreatorScreen(
             }
         )
     }
+
+    HoldTileActionOverlayHost(
+        uiState = holdTileUiState,
+        holdTileAction = holdTileAction,
+        excludeCollectionId = initialTile?.id,
+        onActionConfigured = { configured ->
+            holdTileAction = configured
+            holdTileMode = HoldTileMode.CUSTOM
+        },
+        onCancelTypePicker = {
+            if (holdTileAction == null) {
+                holdTileMode = HoldTileMode.EDIT_TILE
+            }
+        }
+    )
     }
 }
 
