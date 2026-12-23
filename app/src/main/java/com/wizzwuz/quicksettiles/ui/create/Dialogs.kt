@@ -597,172 +597,194 @@ fun FullscreenScriptEditorDialog(
     selectedMode: ShellMode = ShellMode.AUTO,
     onDismissAndSave: (String) -> Unit
 ) {
-    var script by remember { mutableStateOf(initialScript) }
-    var currentMode by remember { mutableStateOf(selectedMode) }
+    var script by remember(initialScript) { mutableStateOf(initialScript) }
+    var currentMode by remember(selectedMode) { mutableStateOf(selectedMode) }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     var isTesting by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<CommandResult?>(null) }
 
-    BackHandler {
-        onDismissAndSave(script)
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+    Dialog(
+        onDismissRequest = { onDismissAndSave(script) },
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
     ) {
-        Scaffold(
-            modifier = Modifier.windowInsetsPadding(WindowInsets.ime),
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(title, maxLines = 1, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(
-                                "Fullscreen Script Editor",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { onDismissAndSave(script) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back & Save")
-                        }
-                    },
-                    actions = {
-                        Button(
-                            onClick = { onDismissAndSave(script) },
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                            modifier = Modifier.padding(end = 8.dp)
-                        ) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Save", fontSize = 13.sp)
-                        }
-                    }
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.apply {
+                setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT
                 )
+                @Suppress("DEPRECATION")
+                setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             }
-        ) { innerPadding ->
-            Column(
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    .imePadding(),
+                containerColor = MaterialTheme.colorScheme.surface,
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Column {
+                                Text(title, maxLines = 1, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "Fullscreen Script Editor",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { onDismissAndSave(script) }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back & Save")
+                            }
+                        },
+                        actions = {
+                            Button(
+                                onClick = { onDismissAndSave(script) },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Save", fontSize = 13.sp)
+                            }
+                        }
+                    )
+                }
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    OutlinedButton(
-                        onClick = {
-                            if (script.isNotBlank() && !isTesting) {
-                                isTesting = true
-                                testResult = null
-                                coroutineScope.launch {
-                                    val res = ShizukuHelper.executeCommand(script.trim(), currentMode)
-                                    testResult = res
-                                    isTesting = false
-                                    if (res.output.isNotBlank()) {
-                                        val lines = res.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                                        for (line in lines) {
-                                            PopupToastHelper.showToast(context, line)
-                                            if (lines.size > 1) {
-                                                kotlinx.coroutines.delay(1200)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(
+                            onClick = {
+                                if (script.isNotBlank() && !isTesting) {
+                                    isTesting = true
+                                    testResult = null
+                                    coroutineScope.launch {
+                                        val res = ShizukuHelper.executeCommand(script.trim(), currentMode)
+                                        testResult = res
+                                        isTesting = false
+                                        if (res.output.isNotBlank()) {
+                                            val lines = res.output.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                                            for (line in lines) {
+                                                PopupToastHelper.showToast(context, line)
+                                                if (lines.size > 1) {
+                                                    kotlinx.coroutines.delay(1200)
+                                                }
                                             }
                                         }
                                     }
                                 }
+                            },
+                            enabled = script.isNotBlank() && !isTesting,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            if (isTesting) {
+                                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Running...", fontSize = 11.sp)
+                            } else {
+                                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Test Script", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
-                        },
-                        enabled = script.isNotBlank() && !isTesting,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        if (isTesting) {
-                            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Running...", fontSize = 11.sp)
-                        } else {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Test Script", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    ShellMode.values().forEach { mode ->
-                        FilterChip(
-                            selected = currentMode == mode,
-                            onClick = { currentMode = mode },
-                            label = { Text(mode.name, fontSize = 11.sp) }
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = script,
-                    onValueChange = {
-                        script = it
-                        testResult = null
-                    },
-                    placeholder = { Text("echo 'Hello'\ninput tap 500 500\npm list packages") },
-                    textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-
-                testResult?.let { result ->
-                    val isSuccess = result.exitCode == 0
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSuccess)
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-                            else
-                                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
-                        ),
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 140.dp)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Column(
+                        ShellMode.values().forEach { mode ->
+                            FilterChip(
+                                selected = currentMode == mode,
+                                onClick = { currentMode = mode },
+                                label = { Text(mode.name, fontSize = 11.sp) }
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = script,
+                        onValueChange = {
+                            script = it
+                            testResult = null
+                        },
+                        placeholder = { Text("echo 'Hello'\ninput tap 500 500\npm list packages") },
+                        textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    )
+
+                    testResult?.let { result ->
+                        val isSuccess = result.exitCode == 0
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSuccess)
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                                else
+                                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                            ),
                             modifier = Modifier
-                                .padding(8.dp)
-                                .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                .fillMaxWidth()
+                                .heightIn(max = 140.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Column(
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                    )
+                                    Text(
+                                        text = "${result.executionMode} • ${result.durationMs}ms",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Text(
-                                    text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
-                                    fontWeight = FontWeight.Bold,
+                                    text = if (result.output.isNotBlank()) result.output else "(No output produced)",
+                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
-                                    color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                                )
-                                Text(
-                                    text = "${result.executionMode} • ${result.durationMs}ms",
-                                    fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            Text(
-                                text = if (result.output.isNotBlank()) result.output else "(No output produced)",
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
                         }
                     }
                 }
@@ -771,7 +793,7 @@ fun FullscreenScriptEditorDialog(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ShellCommandInputField(
     label: String,
@@ -790,16 +812,14 @@ fun ShellCommandInputField(
     var showFullscreenEditor by remember { mutableStateOf(false) }
 
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    val imeInsets = WindowInsets.ime
-    val density = LocalDensity.current
-    val isImeVisible = remember(imeInsets, density) {
-        imeInsets.getBottom(density) > 0
-    }
+    val isImeVisible = WindowInsets.isImeVisible
 
-    LaunchedEffect(isImeVisible) {
-        if (isImeVisible) {
+    LaunchedEffect(isImeVisible, showFullscreenEditor) {
+        if (isImeVisible && !showFullscreenEditor) {
             kotlinx.coroutines.delay(120)
-            bringIntoViewRequester.bringIntoView()
+            try {
+                bringIntoViewRequester.bringIntoView()
+            } catch (_: Throwable) {}
         }
     }
 
@@ -853,10 +873,12 @@ fun ShellCommandInputField(
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { focusState ->
-                    if (focusState.isFocused) {
+                    if (focusState.isFocused && !showFullscreenEditor) {
                         coroutineScope.launch {
                             kotlinx.coroutines.delay(100)
-                            bringIntoViewRequester.bringIntoView()
+                            try {
+                                bringIntoViewRequester.bringIntoView()
+                            } catch (_: Throwable) {}
                         }
                     }
                 }
@@ -1252,11 +1274,13 @@ fun MultipleShellDialog(
                                         Image(bitmap = stepBmp.asImageBitmap(), contentDescription = "Icon", modifier = Modifier.size(32.dp))
                                         Column {
                                             Text(if (currentStep.visualState == TileVisualState.DISABLED) "Disabled Icon" else "Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(
-                                                if (currentStep.iconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${currentStep.iconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${currentStep.iconConfig.sourceData}",
-                                                fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            if (currentStep.iconConfig.sourceType == IconSourceType.CUSTOM_FILE) {
+                                                Text(
+                                                    "File: ${currentStep.iconConfig.sourceData.substringAfterLast('/')}",
+                                                    fontSize = 10.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                         }
                                     }
                                     Row(
@@ -1785,11 +1809,13 @@ fun ShellDialog(
                                 Image(bitmap = onBmp.asImageBitmap(), contentDescription = "Enabled Icon", modifier = Modifier.size(32.dp))
                                 Column {
                                     Text("Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        if (onIconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${onIconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${onIconConfig.sourceData}",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    if (onIconConfig.sourceType == IconSourceType.CUSTOM_FILE) {
+                                        Text(
+                                            "File: ${onIconConfig.sourceData.substringAfterLast('/')}",
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                             Row(
@@ -1843,11 +1869,13 @@ fun ShellDialog(
                                 Image(bitmap = offBmp.asImageBitmap(), contentDescription = "Disabled Icon", modifier = Modifier.size(32.dp))
                                 Column {
                                     Text("Disabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        if (offIconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${offIconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${offIconConfig.sourceData}",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    if (offIconConfig.sourceType == IconSourceType.CUSTOM_FILE) {
+                                        Text(
+                                            "File: ${offIconConfig.sourceData.substringAfterLast('/')}",
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                             Row(
@@ -1904,11 +1932,13 @@ fun ShellDialog(
                                 Image(bitmap = bmp.asImageBitmap(), contentDescription = "Tile Icon", modifier = Modifier.size(32.dp))
                                 Column {
                                     Text(if (visualState == TileVisualState.DISABLED) "Disabled Icon" else "Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        if (currentCfg.sourceType == IconSourceType.CUSTOM_FILE) "File: ${currentCfg.sourceData.substringAfterLast('/')}" else "Preset: ${currentCfg.sourceData}",
-                                        fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    if (currentCfg.sourceType == IconSourceType.CUSTOM_FILE) {
+                                        Text(
+                                            "File: ${currentCfg.sourceData.substringAfterLast('/')}",
+                                            fontSize = 10.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                             Row(
@@ -2166,7 +2196,19 @@ fun IconPresetsDialog(
     var searchQuery by remember { mutableStateOf("") }
     var isSearchVisible by remember { mutableStateOf(true) }
 
-    val allPresets = remember { IconProcessor.getPresetIcons(context) }
+    var allPresets by remember { mutableStateOf(IconProcessor.getCachedPresetIcons() ?: emptyList()) }
+    var isLoadingPresets by remember { mutableStateOf(allPresets.isEmpty()) }
+
+    LaunchedEffect(Unit) {
+        if (allPresets.isEmpty()) {
+            val list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                IconProcessor.getPresetIcons(context)
+            }
+            allPresets = list
+            isLoadingPresets = false
+        }
+    }
+
     val filteredPresets = remember(searchQuery, allPresets) {
         if (searchQuery.isBlank()) {
             allPresets
@@ -2242,7 +2284,7 @@ fun IconPresetsDialog(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${filteredPresets.size} icons available",
+                                text = if (isLoadingPresets) "Loading icons..." else "${filteredPresets.size} icons available",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2305,54 +2347,69 @@ fun IconPresetsDialog(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Icons Grid
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 68.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) {
-                        items(filteredPresets, key = { it.first }) { (key, label) ->
-                            val isSelected = currentKey == key
-                            val bmp = remember(key, isDark) {
-                                IconProcessor.getPresetBitmap(context, key, isDark)
+                    if (isLoadingPresets) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CircularProgressIndicator(modifier = Modifier.size(36.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text("Loading preset icons...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Card(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        onSelectPreset(key)
-                                        onDismiss()
-                                    },
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isSelected)
-                                        MaterialTheme.colorScheme.primaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                                )
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
+                        }
+                    } else {
+                        // Icons Grid
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 68.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            items(filteredPresets, key = { it.first }) { (key, label) ->
+                                val isSelected = currentKey == key
+                                val bmp = remember(key, isDark) {
+                                    IconProcessor.getPresetBitmap(context, key, isDark)
+                                }
+                                Card(
                                     modifier = Modifier
-                                        .padding(6.dp)
-                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            onSelectPreset(key)
+                                            onDismiss()
+                                        },
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = if (isSelected)
+                                            MaterialTheme.colorScheme.primaryContainer
+                                        else
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                    )
                                 ) {
-                                    Image(
-                                        bitmap = bmp.asImageBitmap(),
-                                        contentDescription = label,
-                                        modifier = Modifier.size(32.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = label,
-                                        fontSize = 9.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        textAlign = TextAlign.Center
-                                    )
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .padding(6.dp)
+                                            .fillMaxWidth()
+                                    ) {
+                                        Image(
+                                            bitmap = bmp.asImageBitmap(),
+                                            contentDescription = label,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = label,
+                                            fontSize = 9.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
                                 }
                             }
                         }

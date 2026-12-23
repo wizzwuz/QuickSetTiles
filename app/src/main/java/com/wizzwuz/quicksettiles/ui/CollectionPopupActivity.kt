@@ -461,11 +461,17 @@ private fun executeCollectionItem(context: android.content.Context, repo: TileRe
                         val cmdToRun: String
 
                         if (item.multiShellSteps.isNotEmpty()) {
-                            val stepIndex = item.currentMultiShellIndex.coerceAtLeast(0) % item.multiShellSteps.size
+                            val stepIndex = if (!item.multiShellHasExecutedFirst) {
+                                0
+                            } else {
+                                (item.currentMultiShellIndex.coerceAtLeast(0) + 1) % item.multiShellSteps.size
+                            }
                             val step = item.multiShellSteps[stepIndex]
                             cmdToRun = step.command
-                            val nextIndex = (stepIndex + 1) % item.multiShellSteps.size
-                            val updatedItem = item.copy(currentMultiShellIndex = nextIndex)
+                            val updatedItem = item.copy(
+                                currentMultiShellIndex = stepIndex,
+                                multiShellHasExecutedFirst = true
+                            )
                             repo.saveTile(updatedItem)
                         } else {
                             when (item.visualState) {

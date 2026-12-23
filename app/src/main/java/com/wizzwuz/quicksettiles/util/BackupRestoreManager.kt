@@ -83,6 +83,13 @@ object BackupRestoreManager {
             tile.multiShellSteps.forEach { step ->
                 collectIcon(step.iconConfig)
             }
+            tile.holdTileAction?.let { holdAction ->
+                collectIcon(holdAction.onIconConfig)
+                collectIcon(holdAction.offIconConfig)
+                holdAction.multiShellSteps.forEach { step ->
+                    collectIcon(step.iconConfig)
+                }
+            }
         }
         root.put("tiles", tilesArray)
 
@@ -469,13 +476,23 @@ object BackupRestoreManager {
                     val remappedSteps = tile.multiShellSteps.map { step ->
                         step.copy(iconConfig = remapConfig(step.iconConfig))
                     }
+                    val remappedHoldAction = tile.holdTileAction?.let { holdAction ->
+                        holdAction.copy(
+                            onIconConfig = holdAction.onIconConfig?.let { remapConfig(it) },
+                            offIconConfig = holdAction.offIconConfig?.let { remapConfig(it) },
+                            multiShellSteps = holdAction.multiShellSteps.map { step ->
+                                step.copy(iconConfig = remapConfig(step.iconConfig))
+                            }
+                        )
+                    }
 
                     restoredTiles.add(
                         tile.copy(
                             iconConfig = remappedIcon,
                             onIconConfig = remappedOnIcon,
                             offIconConfig = remappedOffIcon,
-                            multiShellSteps = remappedSteps
+                            multiShellSteps = remappedSteps,
+                            holdTileAction = remappedHoldAction
                         )
                     )
                 }

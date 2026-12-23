@@ -103,6 +103,120 @@ data class ShellStep(
     }
 }
 
+enum class HoldTileMode(val label: String) {
+    EDIT_TILE("Edit Tile"),
+    CUSTOM("Custom")
+}
+
+data class HoldTileAction(
+    val type: TileType = TileType.APPS,
+    val name: String = "",
+    val targetData: String = "",
+    val visualState: TileVisualState = TileVisualState.ENABLED,
+    val onCommand: String = "",
+    val offCommand: String = "",
+    val onTileName: String = "",
+    val offTileName: String = "",
+    val onIconConfig: IconConfig? = null,
+    val offIconConfig: IconConfig? = null,
+    val showPopups: Boolean = false,
+    val multiShellSteps: List<ShellStep> = emptyList(),
+    val currentMultiShellIndex: Int = 0,
+    val multiShellHasExecutedFirst: Boolean = false,
+    val currentToggleOn: Boolean = true,
+    val collapseOnTap: Boolean = true
+) {
+    fun toJson(): JSONObject {
+        return JSONObject().apply {
+            put("type", type.name)
+            put("name", name)
+            put("targetData", targetData)
+            put("visualState", visualState.name)
+            put("onCommand", onCommand)
+            put("offCommand", offCommand)
+            put("onTileName", onTileName)
+            put("offTileName", offTileName)
+            if (onIconConfig != null) put("onIconConfig", onIconConfig.toJson())
+            if (offIconConfig != null) put("offIconConfig", offIconConfig.toJson())
+            put("showPopups", showPopups)
+            val stepsArray = org.json.JSONArray()
+            multiShellSteps.forEach { stepsArray.put(it.toJson()) }
+            put("multiShellSteps", stepsArray)
+            put("currentMultiShellIndex", currentMultiShellIndex)
+            put("multiShellHasExecutedFirst", multiShellHasExecutedFirst)
+            put("currentToggleOn", currentToggleOn)
+            put("collapseOnTap", collapseOnTap)
+        }
+    }
+
+    fun commandPreviewText(): String {
+        return if (multiShellSteps.isNotEmpty()) {
+            multiShellSteps.mapIndexed { idx, step ->
+                val title = step.name.ifBlank { "Shell ${idx + 1}" }
+                "# $title\n${step.command}"
+            }.joinToString("\n\n")
+        } else {
+            when (visualState) {
+                TileVisualState.TOGGLE -> buildString {
+                    if (onCommand.isNotBlank()) {
+                        append("# ON\n")
+                        append(onCommand)
+                    }
+                    if (offCommand.isNotBlank()) {
+                        if (isNotEmpty()) append("\n\n")
+                        append("# OFF\n")
+                        append(offCommand)
+                    }
+                    if (isEmpty()) append(targetData)
+                }
+                TileVisualState.ENABLED -> onCommand.ifBlank { targetData }
+                TileVisualState.DISABLED -> offCommand.ifBlank { targetData }
+            }
+        }
+    }
+
+    fun summaryLabel(): String {
+        val label = name.ifBlank {
+            when (type) {
+                TileType.SHELL -> if (multiShellSteps.isNotEmpty()) "${multiShellSteps.size} shell steps" else "Shell command"
+                TileType.WEBSITE -> targetData.substringAfter("://").substringBefore("/")
+                else -> type.displayName
+            }
+        }
+        return "${type.displayName} • $label"
+    }
+
+    companion object {
+        fun fromJson(json: JSONObject): HoldTileAction {
+            val stepsList = mutableListOf<ShellStep>()
+            if (json.has("multiShellSteps")) {
+                val sArr = json.getJSONArray("multiShellSteps")
+                for (i in 0 until sArr.length()) {
+                    stepsList.add(ShellStep.fromJson(sArr.getJSONObject(i)))
+                }
+            }
+            return HoldTileAction(
+                type = try { TileType.valueOf(json.optString("type", TileType.APPS.name)) } catch (e: Exception) { TileType.APPS },
+                name = json.optString("name", ""),
+                targetData = json.optString("targetData", ""),
+                visualState = try { TileVisualState.valueOf(json.optString("visualState", TileVisualState.ENABLED.name)) } catch (e: Exception) { TileVisualState.ENABLED },
+                onCommand = json.optString("onCommand", ""),
+                offCommand = json.optString("offCommand", ""),
+                onTileName = json.optString("onTileName", ""),
+                offTileName = json.optString("offTileName", ""),
+                onIconConfig = json.optJSONObject("onIconConfig")?.let { IconConfig.fromJson(it) },
+                offIconConfig = json.optJSONObject("offIconConfig")?.let { IconConfig.fromJson(it) },
+                showPopups = json.optBoolean("showPopups", false),
+                multiShellSteps = stepsList,
+                currentMultiShellIndex = json.optInt("currentMultiShellIndex", 0),
+                multiShellHasExecutedFirst = json.optBoolean("multiShellHasExecutedFirst", false),
+                currentToggleOn = json.optBoolean("currentToggleOn", true),
+                collapseOnTap = json.optBoolean("collapseOnTap", true)
+            )
+        }
+    }
+}
+
 data class TileItem(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
@@ -128,8 +242,11 @@ data class TileItem(
     val showPopups: Boolean = false,
     val multiShellSteps: List<ShellStep> = emptyList(),
     val currentMultiShellIndex: Int = 0,
+    val multiShellHasExecutedFirst: Boolean = false,
     val allowOnLockScreen: Boolean = true,
-    val hideFromLockScreen: Boolean = false
+    val hideFromLockScreen: Boolean = false,
+    val holdTileMode: HoldTileMode = HoldTileMode.EDIT_TILE,
+    val holdTileAction: HoldTileAction? = null
 ) {
     fun toJson(): JSONObject {
         return JSONObject().apply {
@@ -161,8 +278,11 @@ data class TileItem(
             multiShellSteps.forEach { stepsArray.put(it.toJson()) }
             put("multiShellSteps", stepsArray)
             put("currentMultiShellIndex", currentMultiShellIndex)
+            put("multiShellHasExecutedFirst", multiShellHasExecutedFirst)
             put("allowOnLockScreen", allowOnLockScreen)
             put("hideFromLockScreen", hideFromLockScreen)
+            put("holdTileMode", holdTileMode.name)
+            if (holdTileAction != null) put("holdTileAction", holdTileAction.toJson())
         }
     }
 
@@ -207,8 +327,15 @@ data class TileItem(
                 showPopups = json.optBoolean("showPopups", false),
                 multiShellSteps = stepsList,
                 currentMultiShellIndex = json.optInt("currentMultiShellIndex", 0),
+                multiShellHasExecutedFirst = json.optBoolean("multiShellHasExecutedFirst", false),
                 allowOnLockScreen = json.optBoolean("allowOnLockScreen", true),
-                hideFromLockScreen = json.optBoolean("hideFromLockScreen", false)
+                hideFromLockScreen = json.optBoolean("hideFromLockScreen", false),
+                holdTileMode = try {
+                    HoldTileMode.valueOf(json.optString("holdTileMode", HoldTileMode.EDIT_TILE.name))
+                } catch (e: Exception) {
+                    HoldTileMode.EDIT_TILE
+                },
+                holdTileAction = json.optJSONObject("holdTileAction")?.let { HoldTileAction.fromJson(it) }
             )
         }
     }
