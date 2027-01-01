@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -224,7 +228,7 @@ fun CreateTileScreen(
             selectedType = TileType.FILES
             targetData = it.toString()
             if (tileName.isBlank()) {
-                val fileName = it.lastPathSegment?.substringAfterLast('/') ?: "File Tile"
+                val fileName = it.lastPathSegment?.substringAfterLast('/') ?: context.getString(R.string.create_tile_file_tile)
                 tileName = fileName
             }
         }
@@ -245,7 +249,7 @@ fun CreateTileScreen(
             selectedType = TileType.FOLDERS
             targetData = it.toString()
             if (tileName.isBlank()) {
-                val folderName = it.lastPathSegment?.substringAfterLast(':') ?: "Folder Tile"
+                val folderName = it.lastPathSegment?.substringAfterLast(':') ?: context.getString(R.string.create_tile_folder_tile)
                 tileName = folderName
             }
         }
@@ -312,7 +316,7 @@ fun CreateTileScreen(
                     }
                 }
             } catch (e: Throwable) {
-                Toast.makeText(context, "Error picking contact: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.create_tile_error_picking_contact, e.message ?: ""), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -325,9 +329,9 @@ fun CreateTileScreen(
 
     val saveTileAction = {
         if (tileName.isBlank()) {
-            Toast.makeText(context, "Please enter a tile name", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.create_tile_please_enter_a_tile_name), Toast.LENGTH_SHORT).show()
         } else if (selectedType == null) {
-            Toast.makeText(context, "Please select and configure a tile type", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.create_tile_please_select_and_configure_a_tile_type), Toast.LENGTH_SHORT).show()
         } else {
             val effectiveTargetData = if (selectedType == TileType.SHELL) {
                 when (visualState) {
@@ -340,7 +344,7 @@ fun CreateTileScreen(
             }
 
             if (selectedType != TileType.COLLECTION && effectiveTargetData.isBlank()) {
-                Toast.makeText(context, "Please configure tile command or target data", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.create_tile_please_configure_tile_command_or_target_data), Toast.LENGTH_SHORT).show()
             } else {
                 val finalName = tileName.trim()
                 val tile = (initialTile ?: TileItem(
@@ -404,8 +408,8 @@ fun CreateTileScreen(
     if (showDeleteConfirmation && initialTile != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete Tile") },
-            text = { Text("Are you sure you want to delete '${initialTile.name}'?") },
+            title = { Text(stringResource(R.string.create_tile_delete_tile)) },
+            text = { Text(stringResource(R.string.create_tile_are_you_sure_you_want_to_delete, initialTile.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -416,12 +420,12 @@ fun CreateTileScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.main_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.main_cancel))
                 }
             }
         )
@@ -450,10 +454,10 @@ fun CreateTileScreen(
             Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (initialTile == null) "Create Quick Tile" else "Edit Quick Tile") },
+                title = { Text(if (initialTile == null) stringResource(R.string.create_tile_create_quick_tile) else stringResource(R.string.create_tile_edit_quick_tile)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.activity_picker_back))
                     }
                 },
                 actions = {
@@ -461,13 +465,13 @@ fun CreateTileScreen(
                         IconButton(onClick = { showDeleteConfirmation = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete Tile",
+                                contentDescription = stringResource(R.string.create_tile_delete_tile),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
                     }
                     TextButton(onClick = saveTileAction) {
-                        Text("Save", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(stringResource(R.string.create_tile_save), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             )
@@ -485,14 +489,14 @@ fun CreateTileScreen(
             OutlinedTextField(
                 value = tileName,
                 onValueChange = { tileName = it },
-                label = { Text("Tile Name") },
-                placeholder = { Text("Enter tile name") },
+                label = { Text(stringResource(R.string.tile_name)) },
+                placeholder = { Text(stringResource(R.string.tile_name_hint)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 trailingIcon = {
                     if (tileName.isNotEmpty()) {
                         IconButton(onClick = { tileName = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.activity_picker_clear))
                         }
                     }
                 },
@@ -509,7 +513,7 @@ fun CreateTileScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Icon Category",
+                        text = stringResource(R.string.create_tile_icon_category),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -530,7 +534,7 @@ fun CreateTileScreen(
                         ) {
                             Image(
                                 bitmap = previewBitmap.asImageBitmap(),
-                                contentDescription = "Tile Icon Preview",
+                                contentDescription = stringResource(R.string.create_tile_tile_icon_preview),
                                 modifier = Modifier.size(54.dp)
                             )
                         }
@@ -551,7 +555,7 @@ fun CreateTileScreen(
                                 ) {
                                     Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text("Pick File", fontSize = 11.sp)
+                                    Text(stringResource(R.string.create_tile_pick_file), fontSize = 11.sp)
                                 }
 
                                 FilledTonalButton(
@@ -561,7 +565,7 @@ fun CreateTileScreen(
                                 ) {
                                     Icon(Icons.Default.Widgets, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text("Presets", fontSize = 11.sp)
+                                    Text(stringResource(R.string.create_tile_presets), fontSize = 11.sp)
                                 }
                             }
 
@@ -572,7 +576,7 @@ fun CreateTileScreen(
                             ) {
                                 Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(if (isCustomizeExpanded) "Hide" else "Customize", fontSize = 12.sp)
+                                Text(if (isCustomizeExpanded) stringResource(R.string.create_tile_hide) else stringResource(R.string.create_tile_customize), fontSize = 12.sp)
                             }
                         }
                     }
@@ -586,20 +590,20 @@ fun CreateTileScreen(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Icon Customization Controls", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(stringResource(R.string.create_tile_icon_customization_controls), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
 
                             // Outline Style Selector
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Outline Style", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.create_tile_outline_style), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
-                                        "OUTLINE" to "Outline",
-                                        "GLOW" to "Glow",
-                                        "FROSTED" to "Frosted",
-                                        "SOLID" to "Solid"
+                                        "OUTLINE" to stringResource(R.string.create_tile_outline),
+                                        "GLOW" to stringResource(R.string.create_tile_glow),
+                                        "FROSTED" to stringResource(R.string.create_tile_frosted),
+                                        "SOLID" to stringResource(R.string.create_tile_solid)
                                     ).forEach { (styleKey, label) ->
                                         FilterChip(
                                             selected = iconConfig.outlineStyle.equals(styleKey, ignoreCase = true),
@@ -617,7 +621,7 @@ fun CreateTileScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Outline Thickness", fontSize = 12.sp)
+                                    Text(stringResource(R.string.outline_thickness), fontSize = 12.sp)
                                     Text("${String.format("%.1f", iconConfig.outlineThickness)} dp", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -633,7 +637,7 @@ fun CreateTileScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Outline Threshold", fontSize = 12.sp)
+                                    Text(stringResource(R.string.outline_threshold), fontSize = 12.sp)
                                     Text("${(iconConfig.outlineThreshold * 100).toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -649,7 +653,7 @@ fun CreateTileScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Icon Size", fontSize = 12.sp)
+                                    Text(stringResource(R.string.icon_size), fontSize = 12.sp)
                                     Text("${iconConfig.iconSize.toInt()} dp", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -665,7 +669,7 @@ fun CreateTileScreen(
 
             // 3. Tile Types Selection Section
             Text(
-                text = "Select Tile Type",
+                text = stringResource(R.string.create_tile_select_tile_type),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -678,8 +682,8 @@ fun CreateTileScreen(
                 ) {
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = if (selectedType == TileType.SPLIT_APPS) "Split Apps" else "Apps",
-                        subtitle = if (selectedType == TileType.SPLIT_APPS) "Dual split screen apps" else "Select any app",
+                        title = if (selectedType == TileType.SPLIT_APPS) stringResource(R.string.model_split_apps) else stringResource(R.string.type_apps),
+                        subtitle = if (selectedType == TileType.SPLIT_APPS) stringResource(R.string.create_tile_dual_split_screen_apps) else stringResource(R.string.create_tile_select_any_app),
                         icon = if (selectedType == TileType.SPLIT_APPS) Icons.Default.ViewStream else Icons.Default.Apps,
                         isSelected = selectedType == TileType.APPS || selectedType == TileType.SPLIT_APPS,
                         onClick = {
@@ -693,8 +697,8 @@ fun CreateTileScreen(
 
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Website",
-                        subtitle = "Open URL in browser",
+                        title = stringResource(R.string.type_website),
+                        subtitle = stringResource(R.string.create_tile_open_url_in_browser),
                         icon = Icons.Default.Language,
                         isSelected = selectedType == TileType.WEBSITE,
                         onClick = { showWebsiteDialog = true }
@@ -707,8 +711,8 @@ fun CreateTileScreen(
                 ) {
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Shortcut",
-                        subtitle = "Inbuilt app shortcut",
+                        title = stringResource(R.string.type_shortcut),
+                        subtitle = stringResource(R.string.create_tile_inbuilt_app_shortcut),
                         icon = Icons.Default.OpenInNew,
                         isSelected = selectedType == TileType.SHORTCUT,
                         onClick = { showShortcutDialog = true }
@@ -716,8 +720,8 @@ fun CreateTileScreen(
 
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Activity",
-                        subtitle = "Inspect & test run",
+                        title = stringResource(R.string.type_activity),
+                        subtitle = stringResource(R.string.create_tile_inspect_test_run),
                         icon = Icons.Default.Extension,
                         isSelected = selectedType == TileType.ACTIVITY,
                         onClick = { onOpenActivityPicker() }
@@ -730,8 +734,8 @@ fun CreateTileScreen(
                 ) {
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Intent",
-                        subtitle = "Custom action/intent",
+                        title = stringResource(R.string.type_intent),
+                        subtitle = stringResource(R.string.create_tile_custom_action_intent),
                         icon = Icons.Default.Send,
                         isSelected = selectedType == TileType.INTENT,
                         onClick = { showIntentDialog = true }
@@ -739,8 +743,8 @@ fun CreateTileScreen(
 
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Shell",
-                        subtitle = "Shizuku & root script",
+                        title = stringResource(R.string.type_shell),
+                        subtitle = stringResource(R.string.create_tile_shizuku_root_script),
                         icon = Icons.Default.Terminal,
                         isSelected = selectedType == TileType.SHELL,
                         onClick = {
@@ -759,8 +763,8 @@ fun CreateTileScreen(
                 ) {
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Files",
-                        subtitle = "Open selected file",
+                        title = stringResource(R.string.type_files),
+                        subtitle = stringResource(R.string.create_tile_open_selected_file),
                         icon = Icons.Default.InsertDriveFile,
                         isSelected = selectedType == TileType.FILES,
                         onClick = { filePicker.launch(arrayOf("*/*")) }
@@ -768,8 +772,8 @@ fun CreateTileScreen(
 
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Folders",
-                        subtitle = "Open directory",
+                        title = stringResource(R.string.type_folders),
+                        subtitle = stringResource(R.string.create_tile_open_directory),
                         icon = Icons.Default.Folder,
                         isSelected = selectedType == TileType.FOLDERS,
                         onClick = { folderPicker.launch(null) }
@@ -781,8 +785,8 @@ fun CreateTileScreen(
                 ) {
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Contacts",
-                        subtitle = "Dial or message",
+                        title = stringResource(R.string.model_contacts),
+                        subtitle = stringResource(R.string.create_tile_dial_or_message),
                         icon = Icons.Default.Call,
                         isSelected = selectedType == TileType.CONTACTS,
                         onClick = { showContactsDialog = true }
@@ -790,8 +794,8 @@ fun CreateTileScreen(
 
                     TileTypeButton(
                         modifier = Modifier.weight(1f),
-                        title = "Collections",
-                        subtitle = "Create a collection",
+                        title = stringResource(R.string.create_tile_collections),
+                        subtitle = stringResource(R.string.create_tile_create_a_collection),
                         icon = Icons.Default.Collections,
                         isSelected = selectedType == TileType.COLLECTION,
                         onClick = { showCollectionCreator = true; selectedType = TileType.COLLECTION }
@@ -813,12 +817,12 @@ fun CreateTileScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "Tile Behavior & Appearance",
+                            text = stringResource(R.string.create_tile_tile_behavior_appearance),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Choose whether this tile appears enabled, disabled, or toggles between both states on tap",
+                            text = stringResource(R.string.create_tile_choose_whether_this_tile_appears_enabled_disabled_or),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -829,19 +833,19 @@ fun CreateTileScreen(
                             FilterChip(
                                 selected = visualState == TileVisualState.ENABLED,
                                 onClick = { visualState = TileVisualState.ENABLED },
-                                label = { Text("Enabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                label = { Text(stringResource(R.string.tile_service_enabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.weight(1f)
                             )
                             FilterChip(
                                 selected = visualState == TileVisualState.DISABLED,
                                 onClick = { visualState = TileVisualState.DISABLED },
-                                label = { Text("Disabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                label = { Text(stringResource(R.string.tile_service_disabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.weight(1f)
                             )
                             FilterChip(
                                 selected = visualState == TileVisualState.TOGGLE,
                                 onClick = { visualState = TileVisualState.TOGGLE },
-                                label = { Text("Both", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                label = { Text(stringResource(R.string.create_tile_both), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -867,7 +871,7 @@ fun CreateTileScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(
-                            text = "Collapse panel on click",
+                            text = stringResource(R.string.create_tile_collapse_panel_on_click),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -911,7 +915,7 @@ fun CreateTileScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "Allow on lock screen",
+                                    text = stringResource(R.string.create_tile_allow_on_lock_screen),
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -927,9 +931,9 @@ fun CreateTileScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = if (allowOnLockScreen) {
-                                    "Custom quick tile can be accessed from lock screen"
+                                    stringResource(R.string.create_tile_custom_quick_tile_can_be_accessed_from_lock_screen)
                                 } else {
-                                    "Tile cannot be accessed from lock screen without unlocking"
+                                    stringResource(R.string.create_tile_tile_cannot_be_accessed_from_lock_screen_without_unl)
                                 },
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -949,7 +953,7 @@ fun CreateTileScreen(
                         )
                     }
 
-                    // Dropdown menu option: "Hide from lock screen"
+                    // Dropdown menu option: stringResource(R.string.create_tile_hide_from_lock_screen)
                     AnimatedVisibility(
                         visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
                         enter = expandVertically() + fadeIn(),
@@ -974,13 +978,13 @@ fun CreateTileScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                                     Text(
-                                        text = "Hide from lock screen",
+                                        text = stringResource(R.string.create_tile_hide_from_lock_screen),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "Custom quick tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
+                                        text = stringResource(R.string.create_tile_custom_quick_tile_will_not_show_in_lock_screen_and_u),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1006,7 +1010,7 @@ fun CreateTileScreen(
             ) {
                 Icon(Icons.Default.Save, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (initialTile == null) "Create Quick Tile" else "Save Changes", fontSize = 16.sp)
+                Text(if (initialTile == null) stringResource(R.string.create_tile_create_quick_tile) else stringResource(R.string.create_tile_save_changes), fontSize = 16.sp)
             }
         }
     }
@@ -1080,7 +1084,7 @@ fun CreateTileScreen(
                 try {
                     contactPickerLauncher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
                 } catch (e: Throwable) {
-                    Toast.makeText(context, "Could not open contacts: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.create_tile_could_not_open_contacts, e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
             },
             onSelectMessage = {
@@ -1088,7 +1092,7 @@ fun CreateTileScreen(
                 try {
                     contactPickerLauncher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
                 } catch (e: Throwable) {
-                    Toast.makeText(context, "Could not open contacts: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.create_tile_could_not_open_contacts, e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -1227,7 +1231,7 @@ fun CreateTileScreen(
                 showPopups = popups
                 val first = steps.firstOrNull()
                 if (first != null) {
-                    if (tileName.isBlank() || tileName == "Shell") tileName = first.name
+                    if (tileName.isBlank() || tileName == context.getString(R.string.type_shell)) tileName = first.name
                     targetData = first.command
                     visualState = first.visualState
                     iconConfig = first.iconConfig
@@ -1416,14 +1420,14 @@ fun EditTileSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Edit Tile",
+                    text = stringResource(R.string.edit_tile),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 IconButton(onClick = { onDelete(item) }) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete Tile",
+                        contentDescription = stringResource(R.string.create_tile_delete_tile),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -1439,7 +1443,7 @@ fun EditTileSheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Icon Category",
+                        text = stringResource(R.string.create_tile_icon_category),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -1460,7 +1464,7 @@ fun EditTileSheet(
                         ) {
                             Image(
                                 bitmap = previewBitmap.asImageBitmap(),
-                                contentDescription = "Tile Icon Preview",
+                                contentDescription = stringResource(R.string.create_tile_tile_icon_preview),
                                 modifier = Modifier.size(54.dp)
                             )
                         }
@@ -1481,7 +1485,7 @@ fun EditTileSheet(
                                 ) {
                                     Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text("Pick File", fontSize = 11.sp)
+                                    Text(stringResource(R.string.create_tile_pick_file), fontSize = 11.sp)
                                 }
 
                                 FilledTonalButton(
@@ -1491,7 +1495,7 @@ fun EditTileSheet(
                                 ) {
                                     Icon(Icons.Default.Widgets, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text("Presets", fontSize = 11.sp)
+                                    Text(stringResource(R.string.create_tile_presets), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -1503,8 +1507,8 @@ fun EditTileSheet(
             OutlinedTextField(
                 value = itemName,
                 onValueChange = { itemName = it },
-                label = { Text("Tile Name") },
-                placeholder = { Text("Enter tile name") },
+                label = { Text(stringResource(R.string.tile_name)) },
+                placeholder = { Text(stringResource(R.string.tile_name_hint)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth()
@@ -1523,7 +1527,7 @@ fun EditTileSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Apps Behavior Category",
+                        text = stringResource(R.string.create_tile_apps_behavior_category),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1534,19 +1538,19 @@ fun EditTileSheet(
                         FilterChip(
                             selected = itemVisualState == TileVisualState.ENABLED,
                             onClick = { itemVisualState = TileVisualState.ENABLED },
-                            label = { Text("Enabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                            label = { Text(stringResource(R.string.tile_service_enabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = itemVisualState == TileVisualState.DISABLED,
                             onClick = { itemVisualState = TileVisualState.DISABLED },
-                            label = { Text("Disabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                            label = { Text(stringResource(R.string.tile_service_disabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                             modifier = Modifier.weight(1f)
                         )
                         FilterChip(
                             selected = itemVisualState == TileVisualState.TOGGLE,
                             onClick = { itemVisualState = TileVisualState.TOGGLE },
-                            label = { Text("Both", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                            label = { Text(stringResource(R.string.create_tile_both), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -1570,12 +1574,12 @@ fun EditTileSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Collapse collection on click",
+                            text = stringResource(R.string.create_tile_collapse_collection_on_click),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Dismiss collection popup when this tile is clicked",
+                            text = stringResource(R.string.create_tile_dismiss_collection_popup_when_this_tile_is_clicked),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1606,15 +1610,15 @@ fun EditTileSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Configure Shell Tile",
+                                text = stringResource(R.string.create_tile_configure_shell_tile),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             val summary = if (itemVisualState == TileVisualState.TOGGLE) {
-                                "Toggle commands configured"
+                                stringResource(R.string.create_tile_toggle_commands_configured)
                             } else {
                                 val c = if (itemVisualState == TileVisualState.ENABLED) itemOnCommand else itemOffCommand
-                                c.ifBlank { itemTargetData }.take(35).ifBlank { "No command configured" }
+                                c.ifBlank { itemTargetData }.take(35).ifBlank { stringResource(R.string.create_tile_no_command_configured) }
                             }
                             Text(
                                 text = summary,
@@ -1637,7 +1641,7 @@ fun EditTileSheet(
                         ) {
                             Icon(Icons.Default.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Configure", fontSize = 12.sp)
+                            Text(stringResource(R.string.create_tile_configure), fontSize = 12.sp)
                         }
                     }
                 }
@@ -1666,7 +1670,7 @@ fun EditTileSheet(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Save Changes", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.create_tile_save_changes), fontWeight = FontWeight.Bold)
             }
         }
 
@@ -1777,7 +1781,7 @@ fun CollectionCreatorScreen(
     onSaveCollection: (collectionTile: TileItem, memberTiles: List<TileItem>) -> Unit
 ) {
     val context = LocalContext.current
-    var collectionName by rememberSaveable { mutableStateOf(initialTile?.name ?: "My Collection") }
+    var collectionName by rememberSaveable { mutableStateOf(initialTile?.name ?: context.getString(R.string.create_tile_my_collection)) }
     var collapseOnTap by rememberSaveable { mutableStateOf(initialTile?.collapseOnTap ?: true) }
     var allowOnLockScreen by rememberSaveable { mutableStateOf(initialTile?.allowOnLockScreen ?: true) }
     var hideFromLockScreen by rememberSaveable { mutableStateOf(initialTile?.hideFromLockScreen ?: false) }
@@ -1877,7 +1881,7 @@ fun CollectionCreatorScreen(
                     }
                 }
             } catch (e: Throwable) {
-                Toast.makeText(context, "Error reading contact: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.create_tile_error_reading_contact, e.message ?: ""), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -1909,7 +1913,7 @@ fun CollectionCreatorScreen(
             } catch (e: Throwable) { /* Ignore */ }
             val item = TileItem(
                 id = UUID.randomUUID().toString(),
-                name = it.lastPathSegment?.substringAfterLast('/') ?: "File Tile",
+                name = it.lastPathSegment?.substringAfterLast('/') ?: context.getString(R.string.create_tile_file_tile),
                 type = TileType.FILES,
                 targetData = it.toString(),
                 iconConfig = IconConfig(sourceType = IconSourceType.CUSTOM_FILE, sourceData = it.toString()),
@@ -1933,7 +1937,7 @@ fun CollectionCreatorScreen(
             } catch (e: Throwable) { /* Ignore */ }
             val item = TileItem(
                 id = UUID.randomUUID().toString(),
-                name = it.lastPathSegment?.substringAfterLast(':') ?: "Folder Tile",
+                name = it.lastPathSegment?.substringAfterLast(':') ?: context.getString(R.string.create_tile_folder_tile),
                 type = TileType.FOLDERS,
                 targetData = it.toString(),
                 iconConfig = IconConfig(sourceType = IconSourceType.PRESET, sourceData = "folder"),
@@ -1975,10 +1979,10 @@ fun CollectionCreatorScreen(
 
     val saveCollectionAction = {
         if (collectionItems.isEmpty()) {
-            Toast.makeText(context, "Please add at least one tile to the collection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.create_tile_please_add_at_least_one_tile_to_the_collection), Toast.LENGTH_SHORT).show()
         } else {
             val collectionTile = (initialTile ?: TileItem(
-                name = collectionName.ifBlank { "My Collection" },
+                name = collectionName.ifBlank { context.getString(R.string.create_tile_my_collection) },
                 type = TileType.COLLECTION,
                 targetData = "",
                 iconConfig = collectionIconConfig,
@@ -1991,7 +1995,7 @@ fun CollectionCreatorScreen(
                 allowOnLockScreen = allowOnLockScreen,
                 hideFromLockScreen = hideFromLockScreen
             )).copy(
-                name = collectionName.ifBlank { "My Collection" },
+                name = collectionName.ifBlank { context.getString(R.string.create_tile_my_collection) },
                 type = TileType.COLLECTION,
                 targetData = "",
                 iconConfig = collectionIconConfig,
@@ -2009,8 +2013,8 @@ fun CollectionCreatorScreen(
     if (showDeleteConfirmation && initialTile != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete Collection") },
-            text = { Text("Are you sure you want to delete '${initialTile.name}' and all its tiles?") },
+            title = { Text(stringResource(R.string.create_tile_delete_collection)) },
+            text = { Text(stringResource(R.string.create_tile_are_you_sure_you_want_to_delete_and_all_its_tiles, initialTile.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -2022,12 +2026,12 @@ fun CollectionCreatorScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.main_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.main_cancel))
                 }
             }
         )
@@ -2037,10 +2041,10 @@ fun CollectionCreatorScreen(
         Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (initialTile == null) "Create Collection" else "Edit Collection") },
+                title = { Text(if (initialTile == null) stringResource(R.string.create_tile_create_collection) else stringResource(R.string.create_tile_edit_collection)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.activity_picker_back))
                     }
                 },
                 actions = {
@@ -2048,13 +2052,13 @@ fun CollectionCreatorScreen(
                         IconButton(onClick = { showDeleteConfirmation = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete Collection",
+                                contentDescription = stringResource(R.string.create_tile_delete_collection),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
                     }
                     TextButton(onClick = saveCollectionAction) {
-                        Text("Save", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(stringResource(R.string.create_tile_save), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             )
@@ -2072,8 +2076,8 @@ fun CollectionCreatorScreen(
             OutlinedTextField(
                 value = collectionName,
                 onValueChange = { collectionName = it },
-                label = { Text("Collection Name") },
-                placeholder = { Text("Enter collection name") },
+                label = { Text(stringResource(R.string.create_tile_collection_name)) },
+                placeholder = { Text(stringResource(R.string.create_tile_enter_collection_name)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth()
@@ -2108,25 +2112,25 @@ fun CollectionCreatorScreen(
                         ) {
                             Image(
                                 bitmap = colBitmap.asImageBitmap(),
-                                contentDescription = "Collection Icon",
+                                contentDescription = stringResource(R.string.create_tile_collection_icon),
                                 modifier = Modifier.size(38.dp)
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Collection Icon", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("Icon shown in Quick Settings panel", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.create_tile_collection_icon), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(stringResource(R.string.create_tile_icon_shown_in_quick_settings_panel), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         FilledTonalButton(
                             onClick = { showCollectionPresetsDialog = true },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text("Presets", fontSize = 11.sp)
+                            Text(stringResource(R.string.create_tile_presets), fontSize = 11.sp)
                         }
                         FilledTonalButton(
                             onClick = { customImagePicker.launch("*/*") },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text("Pick File", fontSize = 11.sp)
+                            Text(stringResource(R.string.create_tile_pick_file), fontSize = 11.sp)
                         }
                     }
 
@@ -2137,7 +2141,7 @@ fun CollectionCreatorScreen(
                     ) {
                         Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (isCollectionCustomizeExpanded) "Hide Icon Sliders" else "Customize Icon Sliders", fontSize = 12.sp)
+                        Text(if (isCollectionCustomizeExpanded) stringResource(R.string.create_tile_hide_icon_sliders) else stringResource(R.string.create_tile_customize_icon_sliders), fontSize = 12.sp)
                     }
 
                     AnimatedVisibility(visible = isCollectionCustomizeExpanded) {
@@ -2148,20 +2152,20 @@ fun CollectionCreatorScreen(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Icon Customization Controls", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(stringResource(R.string.create_tile_icon_customization_controls), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
 
                             // Outline Style Selector
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Outline Style", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.create_tile_outline_style), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
-                                        "OUTLINE" to "Outline",
-                                        "GLOW" to "Glow",
-                                        "FROSTED" to "Frosted",
-                                        "SOLID" to "Solid"
+                                        "OUTLINE" to stringResource(R.string.create_tile_outline),
+                                        "GLOW" to stringResource(R.string.create_tile_glow),
+                                        "FROSTED" to stringResource(R.string.create_tile_frosted),
+                                        "SOLID" to stringResource(R.string.create_tile_solid)
                                     ).forEach { (styleKey, label) ->
                                         FilterChip(
                                             selected = collectionIconConfig.outlineStyle.equals(styleKey, ignoreCase = true),
@@ -2179,7 +2183,7 @@ fun CollectionCreatorScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Outline Thickness", fontSize = 12.sp)
+                                    Text(stringResource(R.string.outline_thickness), fontSize = 12.sp)
                                     Text("${String.format("%.1f", collectionIconConfig.outlineThickness)} dp", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -2195,7 +2199,7 @@ fun CollectionCreatorScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Outline Threshold", fontSize = 12.sp)
+                                    Text(stringResource(R.string.outline_threshold), fontSize = 12.sp)
                                     Text("${(collectionIconConfig.outlineThreshold * 100).toInt()}%", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -2211,7 +2215,7 @@ fun CollectionCreatorScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("Icon Size", fontSize = 12.sp)
+                                    Text(stringResource(R.string.icon_size), fontSize = 12.sp)
                                     Text("${collectionIconConfig.iconSize.toInt()} dp", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Slider(
@@ -2240,12 +2244,12 @@ fun CollectionCreatorScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Tiles Per Row",
+                            text = stringResource(R.string.create_tile_tiles_per_row),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Number of tiles per row in collection tray",
+                            text = stringResource(R.string.create_tile_number_of_tiles_per_row_in_collection_tray),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2285,12 +2289,12 @@ fun CollectionCreatorScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Tiles Preview (${collectionItems.size})",
+                            text = stringResource(R.string.create_tile_tiles_preview, collectionItems.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Tap to edit",
+                            text = stringResource(R.string.create_tile_tap_to_edit),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2306,7 +2310,7 @@ fun CollectionCreatorScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "No tiles added yet. Tap a button below to add tiles.",
+                                text = stringResource(R.string.create_tile_no_tiles_added_yet_tap_a_button_below_to_add_tiles),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2429,7 +2433,7 @@ fun CollectionCreatorScreen(
 
             // BOTTOM SECTION: All existing buttons except Collections
             Text(
-                text = "Add Tile to Collection",
+                text = stringResource(R.string.create_tile_add_tile_to_collection),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -2440,16 +2444,16 @@ fun CollectionCreatorScreen(
             ) {
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Apps",
-                    subtitle = "Launch any app",
+                    title = stringResource(R.string.type_apps),
+                    subtitle = stringResource(R.string.create_tile_launch_any_app),
                     icon = Icons.Default.Apps,
                     isSelected = false,
                     onClick = { showAppPicker = true }
                 )
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Website",
-                    subtitle = "Open a URL",
+                    title = stringResource(R.string.type_website),
+                    subtitle = stringResource(R.string.create_tile_open_a_url),
                     icon = Icons.Default.Language,
                     isSelected = false,
                     onClick = { showWebsiteDialog = true }
@@ -2462,16 +2466,16 @@ fun CollectionCreatorScreen(
             ) {
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Shortcut",
-                    subtitle = "App shortcut",
+                    title = stringResource(R.string.type_shortcut),
+                    subtitle = stringResource(R.string.create_tile_app_shortcut),
                     icon = Icons.Default.OpenInNew,
                     isSelected = false,
                     onClick = { showShortcutDialog = true }
                 )
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Activity",
-                    subtitle = "Pick specific activity",
+                    title = stringResource(R.string.type_activity),
+                    subtitle = stringResource(R.string.create_tile_pick_specific_activity),
                     icon = Icons.Default.Extension,
                     isSelected = false,
                     onClick = { showActivityPicker = true }
@@ -2484,16 +2488,16 @@ fun CollectionCreatorScreen(
             ) {
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Intent",
-                    subtitle = "Custom action/intent",
+                    title = stringResource(R.string.type_intent),
+                    subtitle = stringResource(R.string.create_tile_custom_action_intent),
                     icon = Icons.Default.Send,
                     isSelected = false,
                     onClick = { showIntentDialog = true }
                 )
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Shell",
-                    subtitle = "Shizuku & root script",
+                    title = stringResource(R.string.type_shell),
+                    subtitle = stringResource(R.string.create_tile_shizuku_root_script),
                     icon = Icons.Default.Terminal,
                     isSelected = false,
                     onClick = { showShellDialog = true }
@@ -2506,16 +2510,16 @@ fun CollectionCreatorScreen(
             ) {
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Files",
-                    subtitle = "Open selected file",
+                    title = stringResource(R.string.type_files),
+                    subtitle = stringResource(R.string.create_tile_open_selected_file),
                     icon = Icons.Default.InsertDriveFile,
                     isSelected = false,
                     onClick = { filePicker.launch(arrayOf("*/*")) }
                 )
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Folders",
-                    subtitle = "Open directory",
+                    title = stringResource(R.string.type_folders),
+                    subtitle = stringResource(R.string.create_tile_open_directory),
                     icon = Icons.Default.Folder,
                     isSelected = false,
                     onClick = { folderPicker.launch(null) }
@@ -2528,8 +2532,8 @@ fun CollectionCreatorScreen(
             ) {
                 TileTypeButton(
                     modifier = Modifier.weight(1f),
-                    title = "Contacts",
-                    subtitle = "Dial or message",
+                    title = stringResource(R.string.model_contacts),
+                    subtitle = stringResource(R.string.create_tile_dial_or_message),
                     icon = Icons.Default.Call,
                     isSelected = false,
                     onClick = { showCollectionContactsDialog = true }
@@ -2552,12 +2556,12 @@ fun CollectionCreatorScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Tile Behavior & Appearance",
+                            text = stringResource(R.string.create_tile_tile_behavior_appearance),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Choose whether this collection tile appears enabled or disabled in the quick settings panel",
+                            text = stringResource(R.string.create_tile_choose_whether_this_collection_tile_appears_enabled),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2568,13 +2572,13 @@ fun CollectionCreatorScreen(
                             FilterChip(
                                 selected = collectionVisualState == TileVisualState.ENABLED,
                                 onClick = { collectionVisualState = TileVisualState.ENABLED },
-                                label = { Text("Enabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                label = { Text(stringResource(R.string.tile_service_enabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.weight(1f)
                             )
                             FilterChip(
                                 selected = collectionVisualState == TileVisualState.DISABLED,
                                 onClick = { collectionVisualState = TileVisualState.DISABLED },
-                                label = { Text("Disabled", fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                label = { Text(stringResource(R.string.tile_service_disabled), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -2582,7 +2586,7 @@ fun CollectionCreatorScreen(
                 }
             }
 
-            // Bottom-most choice in bottom section: "Collapse panel on click"
+            // Bottom-most choice in bottom section: stringResource(R.string.create_tile_collapse_panel_on_click)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2599,12 +2603,12 @@ fun CollectionCreatorScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Collapse panel on click",
+                            text = stringResource(R.string.create_tile_collapse_panel_on_click),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Collapse quick settings notification shade when collection tile is tapped",
+                            text = stringResource(R.string.create_tile_collapse_quick_settings_notification_shade_when_coll),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2649,7 +2653,7 @@ fun CollectionCreatorScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "Allow on lock screen",
+                                    text = stringResource(R.string.create_tile_allow_on_lock_screen),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -2665,9 +2669,9 @@ fun CollectionCreatorScreen(
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = if (allowOnLockScreen) {
-                                    "Custom collection tile can be accessed from lock screen"
+                                    stringResource(R.string.create_tile_custom_collection_tile_can_be_accessed_from_lock_scr)
                                 } else {
-                                    "Collection tile cannot be accessed from lock screen without unlocking"
+                                    stringResource(R.string.create_tile_collection_tile_cannot_be_accessed_from_lock_screen)
                                 },
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2687,7 +2691,7 @@ fun CollectionCreatorScreen(
                         )
                     }
 
-                    // Dropdown menu option: "Hide from lock screen"
+                    // Dropdown menu option: stringResource(R.string.create_tile_hide_from_lock_screen)
                     AnimatedVisibility(
                         visible = !allowOnLockScreen && isLockScreenOptionsExpanded,
                         enter = expandVertically() + fadeIn(),
@@ -2712,13 +2716,13 @@ fun CollectionCreatorScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                                     Text(
-                                        text = "Hide from lock screen",
+                                        text = stringResource(R.string.create_tile_hide_from_lock_screen),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "Custom collection tile will not show in lock screen and unlocking the screen it should show in quick settings panel",
+                                        text = stringResource(R.string.create_tile_custom_collection_tile_will_not_show_in_lock_screen),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2868,7 +2872,7 @@ fun CollectionCreatorScreen(
                 showIntentDialog = false
                 val item = TileItem(
                     id = UUID.randomUUID().toString(),
-                    name = name.ifBlank { "Intent" },
+                    name = name.ifBlank { context.getString(R.string.type_intent) },
                     type = TileType.INTENT,
                     targetData = if (pkg.isNotBlank()) "intent:#Intent;action=$action;package=$pkg;end" else action,
                     iconConfig = IconConfig(sourceType = IconSourceType.PRESET, sourceData = "send"),
@@ -2900,7 +2904,7 @@ fun CollectionCreatorScreen(
                 showShellDialog = false
                 val item = TileItem(
                     id = UUID.randomUUID().toString(),
-                    name = name.ifBlank { "Shell" },
+                    name = name.ifBlank { context.getString(R.string.type_shell) },
                     type = TileType.SHELL,
                     targetData = cmd,
                     iconConfig = onIcon ?: IconConfig(sourceType = IconSourceType.PRESET, sourceData = "terminal"),
@@ -2954,7 +2958,7 @@ fun CollectionCreatorScreen(
                 try {
                     collectionContactPickerLauncher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
                 } catch (e: Throwable) {
-                    Toast.makeText(context, "Could not open contacts: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.create_tile_could_not_open_contacts, e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
             },
             onSelectMessage = {
@@ -2962,7 +2966,7 @@ fun CollectionCreatorScreen(
                 try {
                     collectionContactPickerLauncher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
                 } catch (e: Throwable) {
-                    Toast.makeText(context, "Could not open contacts: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.create_tile_could_not_open_contacts, e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
             }
         )

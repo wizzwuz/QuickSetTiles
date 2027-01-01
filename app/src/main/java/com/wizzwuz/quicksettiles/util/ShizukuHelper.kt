@@ -1,6 +1,8 @@
 package com.wizzwuz.quicksettiles.util
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.wizzwuz.quicksettiles.R
 import android.content.Intent
 import android.content.pm.PackageManager
 import kotlinx.coroutines.Dispatchers
@@ -22,11 +24,11 @@ enum class ShizukuStatus {
     AUTHORIZED
 }
 
-enum class ShellMode(val label: String) {
-    AUTO("Auto (Best Available)"),
-    SHIZUKU("Shizuku (ADB / UID 2000)"),
-    ROOT("Root (su / UID 0)"),
-    STANDARD("Standard Shell (App UID)")
+enum class ShellMode(@StringRes val labelRes: Int) {
+    AUTO(R.string.shizuku_auto_best_available),
+    SHIZUKU(R.string.shizuku_shizuku_adb_uid_2000),
+    ROOT(R.string.shizuku_root_su_uid_0),
+    STANDARD(R.string.shizuku_standard_shell_app_uid)
 }
 
 data class CommandResult(
@@ -37,12 +39,12 @@ data class CommandResult(
 )
 
 /** Root manager types detected on the device */
-enum class RootManagerType(val displayName: String) {
-    NONE("None"),
-    MAGISK("Magisk"),
-    KERNELSU("KernelSU"),
-    APATCH("APatch"),
-    OTHER("Root (Other)")
+enum class RootManagerType(@StringRes val displayNameRes: Int) {
+    NONE(R.string.shizuku_none),
+    MAGISK(R.string.common_magisk),
+    KERNELSU(R.string.common_kernelsu),
+    APATCH(R.string.common_apatch),
+    OTHER(R.string.shizuku_root_other)
 }
 
 data class DiagnosticsInfo(
@@ -62,6 +64,11 @@ data class DiagnosticsInfo(
 
 object ShizukuHelper {
 
+    private var appContext: Context? = null
+
+    private fun localizedString(@StringRes resId: Int, vararg formatArgs: Any?): String =
+        appContext?.getString(resId, *formatArgs) ?: ""
+
     private val _statusFlow = MutableStateFlow(ShizukuStatus.NOT_RUNNING)
     val statusFlow: StateFlow<ShizukuStatus> = _statusFlow.asStateFlow()
 
@@ -77,7 +84,8 @@ object ShizukuHelper {
         updateStatus()
     }
 
-    fun init() {
+    fun init(context: Context? = null) {
+        if (context != null) appContext = context.applicationContext
         try {
             Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
             Shizuku.addBinderDeadListener(binderDeadListener)
@@ -517,10 +525,10 @@ object ShizukuHelper {
         val duration = System.currentTimeMillis() - startTime
         val reason = when {
             !isShizukuRunning() -> "Shizuku / Shevery is not running. Please start Shizuku or Shevery."
-            !hasShizukuPermission() -> "Shizuku permission not granted. Please allow QuickSetTiles in Shizuku / Shevery."
+            !hasShizukuPermission() -> localizedString(R.string.app_helper_shizuku_permission_not_granted_please_allow_quickset)
             else -> "Privileged execution failed (Shizuku & Root unavailable)."
         }
-        val errResult = CommandResult(-1, reason, "None", duration)
+        val errResult = CommandResult(-1, reason, localizedString(R.string.shizuku_none), duration)
         LogManager.logCommand("None", command, -1, reason, duration)
         errResult
     }
@@ -567,7 +575,7 @@ object ShizukuHelper {
         }
 
         val duration = System.currentTimeMillis() - startTime
-        CommandResult(-1, "Privileged execution unavailable", "None", duration)
+        CommandResult(-1, "Privileged execution unavailable", localizedString(R.string.shizuku_none), duration)
     }
 
     private suspend fun tryFallbackAfterShizuku(
@@ -833,8 +841,8 @@ object ShizukuHelper {
             if (setRes.exitCode != 0) {
                 CommandResult(
                     setRes.exitCode,
-                    "Failed to set assistant for private launch: ${setRes.output}",
-                    "Shizuku (Assistant Bypass)"
+                    localizedString(R.string.shizuku_failed_to_set_assistant_for_private_launch, setRes.output),
+                    localizedString(R.string.shizuku_shizuku_assistant_bypass)
                 )
             } else {
                 val wmFlag = if (windowingMode != null) " --windowingMode $windowingMode" else ""
@@ -860,14 +868,14 @@ object ShizukuHelper {
                 CommandResult(
                     0,
                     "Starting: Intent { cmp=$cleanComp }$wmFlag\n[Success] Private activity started via Assistant Method",
-                    "Shizuku (Assistant Bypass)"
+                    localizedString(R.string.shizuku_shizuku_assistant_bypass)
                 )
             }
         } catch (e: Throwable) {
             CommandResult(
                 -1,
-                "Assistant bypass failed: ${e.message}",
-                "Shizuku (Assistant Bypass)"
+                localizedString(R.string.shizuku_assistant_bypass_failed, e.message ?: ""),
+                localizedString(R.string.shizuku_shizuku_assistant_bypass)
             )
         } finally {
             if (originalAssistant.isNotBlank() && originalAssistant != "null") {

@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.permissions
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -120,13 +124,13 @@ fun PermissionsScreen(
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Continue to App", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.permissions_continue_to_app), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(Icons.Default.ArrowForward, contentDescription = null)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "You can manage or grant permissions anytime in Settings.",
+                        text = stringResource(R.string.permissions_you_can_manage_or_grant_permissions_anytime_in_setti),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -162,7 +166,7 @@ fun PermissionsScreen(
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "Welcome to QuickSetTiles",
+                text = stringResource(R.string.permissions_welcome_to_quicksettiles),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center
@@ -171,7 +175,7 @@ fun PermissionsScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Grant the permissions below to unlock the full potential of your Quick Settings tiles.",
+                text = stringResource(R.string.permissions_grant_the_permissions_below_to_unlock_the_full_poten),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -183,8 +187,8 @@ fun PermissionsScreen(
             // Permission Items
             PermissionItemCard(
                 icon = Icons.Default.Terminal,
-                title = "Shizuku Access",
-                subtitle = "Executes shell commands, toggles split screen, and launches unexported activities.",
+                title = stringResource(R.string.permissions_shizuku_access),
+                subtitle = stringResource(R.string.permissions_executes_shell_commands_toggles_split_screen_and_lau),
                 isGranted = hasShizukuPermission,
                 onAllowClick = {
                     ShizukuHelper.requestShizukuPermission(context)
@@ -195,8 +199,8 @@ fun PermissionsScreen(
 
             PermissionItemCard(
                 icon = Icons.Default.Call,
-                title = "Phone Calls",
-                subtitle = "Enables direct contact dialing and prompts the native SIM chooser.",
+                title = stringResource(R.string.permissions_phone_calls),
+                subtitle = stringResource(R.string.permissions_enables_direct_contact_dialing_and_prompts_the_nativ),
                 isGranted = hasPhonePermission,
                 onAllowClick = {
                     phoneLauncher.launch(Manifest.permission.CALL_PHONE)
@@ -207,8 +211,8 @@ fun PermissionsScreen(
 
             PermissionItemCard(
                 icon = Icons.Default.AccountBox,
-                title = "Contacts",
-                subtitle = "Picks contacts to auto-fill names, phone numbers, and profile avatars.",
+                title = stringResource(R.string.model_contacts),
+                subtitle = stringResource(R.string.permissions_picks_contacts_to_auto_fill_names_phone_numbers_and),
                 isGranted = hasContactsPermission,
                 onAllowClick = {
                     contactsLauncher.launch(Manifest.permission.READ_CONTACTS)
@@ -219,8 +223,8 @@ fun PermissionsScreen(
 
             PermissionItemCard(
                 icon = Icons.Default.Notifications,
-                title = "Notifications",
-                subtitle = "Required to display command toasts, task alerts, and service status updates.",
+                title = stringResource(R.string.permissions_notifications),
+                subtitle = stringResource(R.string.permissions_required_to_display_command_toasts_task_alerts_and_s),
                 isGranted = hasNotificationsPermission,
                 onAllowClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -316,13 +320,13 @@ private fun PermissionItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Granted",
+                            contentDescription = stringResource(R.string.permissions_granted),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Allowed",
+                            text = stringResource(R.string.permissions_allowed),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -337,7 +341,7 @@ private fun PermissionItemCard(
                     modifier = Modifier.height(36.dp)
                 ) {
                     Text(
-                        text = "Allow",
+                        text = stringResource(R.string.permissions_allow),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )

@@ -124,7 +124,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
             val step = item.multiShellSteps[stepIndex]
             tile.state = if (step.visualState == com.wizzwuz.quicksettiles.model.TileVisualState.ENABLED) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             val displayName = step.name.ifBlank { item.name }
-            tile.label = displayName.ifBlank { "Tile $slotNumber" }
+            tile.label = displayName.ifBlank { getString(R.string.tile_service_tile, slotNumber) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 tile.subtitle = "${stepIndex + 1}/${item.multiShellSteps.size}"
             }
@@ -146,12 +146,12 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                 com.wizzwuz.quicksettiles.model.TileVisualState.ENABLED -> item.name
                 com.wizzwuz.quicksettiles.model.TileVisualState.DISABLED -> item.offTileName.ifBlank { item.name }
             }
-            tile.label = displayName.ifBlank { item.name.ifBlank { "Tile $slotNumber" } }
+            tile.label = displayName.ifBlank { item.name.ifBlank { getString(R.string.tile_service_tile, slotNumber) } }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 tile.subtitle = when (item.visualState) {
-                    com.wizzwuz.quicksettiles.model.TileVisualState.TOGGLE -> if (item.currentToggleOn) "Enabled" else "Disabled"
-                    com.wizzwuz.quicksettiles.model.TileVisualState.ENABLED -> "Enabled"
-                    com.wizzwuz.quicksettiles.model.TileVisualState.DISABLED -> "Disabled"
+                    com.wizzwuz.quicksettiles.model.TileVisualState.TOGGLE -> if (item.currentToggleOn) getString(R.string.tile_service_enabled) else getString(R.string.tile_service_disabled)
+                    com.wizzwuz.quicksettiles.model.TileVisualState.ENABLED -> getString(R.string.tile_service_enabled)
+                    com.wizzwuz.quicksettiles.model.TileVisualState.DISABLED -> getString(R.string.tile_service_disabled)
                 }
             }
             val effectiveIcon = when (item.visualState) {
@@ -213,7 +213,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         launchIntent(launchIntent)
                     } else {
-                        showToast("App not installed: ${item.targetData}")
+                        showToast(getString(R.string.tile_service_app_not_installed, item.targetData))
                     }
                 }
                 TileType.WEBSITE -> {
@@ -227,7 +227,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         }
                         launchIntent(browserIntent)
                     } catch (e: Throwable) {
-                        showToast("Failed to open URL: ${e.message}")
+                        showToast(getString(R.string.tile_service_failed_to_open_url, e.message ?: ""))
                     }
                 }
                 TileType.SHORTCUT -> {
@@ -237,14 +237,14 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         }
                         launchIntent(intent)
                     } catch (e: Throwable) {
-                        showToast("Failed to launch shortcut: ${e.message}")
+                        showToast(getString(R.string.tile_service_failed_to_launch_shortcut, e.message ?: ""))
                     }
                 }
                 TileType.ACTIVITY -> {
                     try {
                         val comp = ComponentName.unflattenFromString(item.targetData)
                         if (comp == null) {
-                            showToast("Invalid activity component: ${item.targetData}")
+                            showToast(getString(R.string.tile_service_invalid_activity_component, item.targetData))
                         } else {
                             val isExported = try {
                                 val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -279,7 +279,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                             }
                         }
                     } catch (e: Throwable) {
-                        showToast("Failed to launch activity: ${e.message}")
+                        showToast(getString(R.string.tile_service_failed_to_launch_activity, e.message ?: ""))
                     }
                 }
                 TileType.INTENT -> {
@@ -292,7 +292,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         launchIntent(intent)
                     } catch (e: Throwable) {
-                        showToast("Failed to execute intent: ${e.message}")
+                        showToast(getString(R.string.tile_service_failed_to_execute_intent, e.message ?: ""))
                     }
                 }
                 TileType.SHELL -> {
@@ -359,7 +359,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                             if (result.exitCode != 0) {
                                 com.wizzwuz.quicksettiles.util.LogManager.logError(
                                     "TileExecution",
-                                    "Tile '${item.name}' (Slot $slotNumber) Shell (${result.executionMode}) failed with exit code ${result.exitCode}: ${result.output}"
+                                    getString(R.string.tile_service_tile_slot_shell_failed_with_exit_code, item.name, slotNumber, result.executionMode, result.exitCode, result.output)
                                 )
                             }
                         } finally {
@@ -377,7 +377,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                     }
                     launchIntent(fileIntent)
                 } catch (e: Throwable) {
-                    showToast("Failed to open file: ${e.message}")
+                    showToast(getString(R.string.tile_service_failed_to_open_file, e.message ?: ""))
                 }
             }
             TileType.FOLDERS -> {
@@ -397,7 +397,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         }
                         launchIntent(fallbackIntent)
                     } catch (err: Throwable) {
-                        showToast("Failed to open folder: ${err.message}")
+                        showToast(getString(R.string.tile_service_failed_to_open_folder, err.message ?: ""))
                     }
                 }
             }
@@ -409,7 +409,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                     }
                     launchIntent(intent)
                 } catch (e: Throwable) {
-                    showToast("Failed to open collection: ${e.message}")
+                    showToast(getString(R.string.tile_service_failed_to_open_collection, e.message ?: ""))
                 }
             }
             TileType.CONTACTS -> {
@@ -434,7 +434,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                         }
                     }
                 } catch (e: Throwable) {
-                    showToast("Failed to open contact: ${e.message}")
+                    showToast(getString(R.string.tile_service_failed_to_open_contact, e.message ?: ""))
                 }
             }
             TileType.SPLIT_APPS -> {
@@ -445,7 +445,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                     }
                     launchIntent(intent)
                 } catch (e: Throwable) {
-                    showToast("Failed to launch split apps: ${e.message}")
+                    showToast(getString(R.string.tile_service_failed_to_launch_split_apps, e.message ?: ""))
                 }
             }
         }
@@ -517,7 +517,7 @@ abstract class BaseTileService(private val slotNumber: Int) : TileService() {
                 startActivity(intent.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) })
             } catch (e2: Throwable) {
                 com.wizzwuz.quicksettiles.util.LogManager.logError("BaseTileService", "launchIntent fallback failed", e2)
-                showToast("Failed to launch: ${e2.message}")
+                showToast(getString(R.string.tile_service_failed_to_launch, e2.message))
             }
         }
     }

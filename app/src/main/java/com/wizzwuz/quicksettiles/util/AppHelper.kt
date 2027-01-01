@@ -1,5 +1,7 @@
 package com.wizzwuz.quicksettiles.util
 
+import com.wizzwuz.quicksettiles.R
+
 import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
@@ -180,7 +182,7 @@ object AppHelper {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
-                return@withContext Result.success("Launched activity directly")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_activity_directly))
             } catch (e: SecurityException) {
                 // Not exported / Permission denied - fall through to privileged launch
             } catch (e: Throwable) {
@@ -193,7 +195,7 @@ object AppHelper {
         // If the activity is private / unexported, check if private activity launching is enabled in settings
         if (!isPrivateLaunchable) {
             return@withContext Result.failure(
-                IllegalStateException("Private activity launch is disabled in Settings. Enable 'Private Activity Launchable' in Settings to launch private activities.")
+                IllegalStateException(context.getString(R.string.app_helper_private_activity_launch_is_disabled_in_settings_enab))
             )
         }
 
@@ -212,7 +214,7 @@ object AppHelper {
             }
             if (context.packageManager.queryIntentActivities(pluginIntent, 0).isNotEmpty()) {
                 context.startActivity(pluginIntent)
-                return@withContext Result.success("Launched via Activity Launcher Shizuku Plugin")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_activity_launcher_shizuku_plugin))
             }
         } catch (e: Throwable) {
             // plugin failed, continue to other strategies
@@ -227,19 +229,19 @@ object AppHelper {
                     rootRes.output.contains("Permission Denial") ||
                     rootRes.output.contains("Error: Activity class")
             if (rootRes.exitCode == 0 && !hasRootDenial) {
-                return@withContext Result.success("Launched via Root (su)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_root_su))
             }
 
             // Fallback without action
             val rootRes2 = ShizukuHelper.executeCommand("am start -n $escapedForShell", mode = ShellMode.ROOT)
             if (rootRes2.exitCode == 0 && !rootRes2.output.contains("Error: Activity class")) {
-                return@withContext Result.success("Launched via Root (su)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_root_su))
             }
 
             // Fallback with user 0
             val rootRes3 = ShizukuHelper.executeCommand("am start --user 0 -n $escapedForShell", mode = ShellMode.ROOT)
             if (rootRes3.exitCode == 0 && !rootRes3.output.contains("Error: Activity class")) {
-                return@withContext Result.success("Launched via Root (su)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_root_su))
             }
         }
 
@@ -256,7 +258,7 @@ object AppHelper {
                     rawRes1.output.contains("Error:")
 
             if (rawRes1.exitCode == 0 && !hasDenial1) {
-                return@withContext Result.success("Launched via Shizuku")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku))
             }
 
             // Try raw command with --user 0
@@ -270,7 +272,7 @@ object AppHelper {
                     rawRes2.output.contains("Error:")
 
             if (rawRes2.exitCode == 0 && !hasDenial2) {
-                return@withContext Result.success("Launched via Shizuku (--user 0)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku_user_0))
             }
 
             // Try simple -n componentStr (crucial for private activities without ACTION_MAIN)
@@ -284,7 +286,7 @@ object AppHelper {
                     rawRes3.output.contains("Error:")
 
             if (rawRes3.exitCode == 0 && !hasDenial3) {
-                return@withContext Result.success("Launched via Shizuku")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku))
             }
 
             // Try simple --user 0 -n componentStr
@@ -298,7 +300,7 @@ object AppHelper {
                     rawRes3User.output.contains("Error:")
 
             if (rawRes3User.exitCode == 0 && !hasDenial3User) {
-                return@withContext Result.success("Launched via Shizuku (--user 0)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku_user_0))
             }
 
             // Try cmd activity start (direct system service command)
@@ -312,7 +314,7 @@ object AppHelper {
                     rawRes4.output.contains("Error:")
 
             if (rawRes4.exitCode == 0 && !hasDenial4) {
-                return@withContext Result.success("Launched via Shizuku (cmd activity)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku_cmd_activity))
             }
 
             val rawRes5 = ShizukuHelper.executePrivilegedRaw(
@@ -325,7 +327,7 @@ object AppHelper {
                     rawRes5.output.contains("Error:")
 
             if (rawRes5.exitCode == 0 && !hasDenial5) {
-                return@withContext Result.success("Launched via Shizuku (cmd activity)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku_cmd_activity))
             }
 
             val rawRes5User = ShizukuHelper.executePrivilegedRaw(
@@ -338,7 +340,7 @@ object AppHelper {
                     rawRes5User.output.contains("Error:")
 
             if (rawRes5User.exitCode == 0 && !hasDenial5User) {
-                return@withContext Result.success("Launched via Shizuku (cmd activity)")
+                return@withContext Result.success(context.getString(R.string.app_helper_launched_via_shizuku_cmd_activity))
             }
 
             // 5. Strategy: Assistant Method
@@ -364,13 +366,13 @@ object AppHelper {
                 ShizukuHelper.requestShizukuPermission()
             }
             return@withContext Result.failure(
-                SecurityException("Shizuku permission not granted. Please allow QuickSetTiles in Shizuku / Shevery.")
+                SecurityException(context.getString(R.string.app_helper_shizuku_permission_not_granted_please_allow_quickset))
             )
         }
 
         // If neither Root nor Shizuku is running
         return@withContext Result.failure(
-            IllegalStateException("Launching private activities requires Shizuku or Superuser root. Please start Shizuku / Shevery.")
+            IllegalStateException(context.getString(R.string.app_helper_launching_private_activities_requires_shizuku_or_sup))
         )
     }
 
@@ -393,7 +395,7 @@ object AppHelper {
                 // Set assistant to target activity
                 val setRes = ShizukuHelper.executePrivilegedCommand("settings put secure assistant $componentStr")
                 if (setRes.exitCode != 0) {
-                    return Result.failure(Exception("Failed to set assistant: ${setRes.output}"))
+                    return Result.failure(Exception(context.getString(R.string.app_helper_failed_to_set_assistant, setRes.output)))
                 }
 
                 // Trigger assist launch via SearchManager reflection
@@ -418,7 +420,7 @@ object AppHelper {
                 ShizukuHelper.executePrivilegedCommand("input keyevent 219")
                 delay(600)
 
-                return Result.success("Launched private activity via Assistant Method")
+                return Result.success(context.getString(R.string.app_helper_launched_private_activity_via_assistant_method))
             } finally {
                 // Restore original assistant & voice_interaction_service
                 if (originalAssistant.isNotBlank() && originalAssistant != "null") {
@@ -709,7 +711,7 @@ object AppHelper {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
             }
             context.startActivity(intent)
-            Result.success("Launched split apps in split screen mode")
+            Result.success(context.getString(R.string.app_helper_launched_split_apps_in_split_screen_mode))
         } catch (e: Throwable) {
             Result.failure(e)
         }

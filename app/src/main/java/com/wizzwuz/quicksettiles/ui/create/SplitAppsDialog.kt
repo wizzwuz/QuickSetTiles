@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -70,7 +74,7 @@ fun SplitAppsDialog(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Header: Back button on left, title "Split Apps", Close X on right
+                // Header: Back button on left, title stringResource(R.string.model_split_apps), Close X on right
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -78,12 +82,12 @@ fun SplitAppsDialog(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back to Select App",
+                            contentDescription = stringResource(R.string.split_apps_back_to_select_app),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Text(
-                        text = "Split Apps",
+                        text = stringResource(R.string.model_split_apps),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
@@ -94,7 +98,7 @@ fun SplitAppsDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.app_picker_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -103,7 +107,7 @@ fun SplitAppsDialog(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
 
                 Text(
-                    text = "Select two applications to launch side-by-side in split screen mode.",
+                    text = stringResource(R.string.split_apps_select_two_applications_to_launch_side_by_side_in_sp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -145,7 +149,7 @@ fun SplitAppsDialog(
                                     textAlign = TextAlign.Center
                                 )
                             } else {
-                                Text("Select App", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.app_picker_select_app), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -193,7 +197,7 @@ fun SplitAppsDialog(
                                     textAlign = TextAlign.Center
                                 )
                             } else {
-                                Text("Select App", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.app_picker_select_app), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -216,7 +220,7 @@ fun SplitAppsDialog(
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Apply Split Apps", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.split_apps_apply_split_apps), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

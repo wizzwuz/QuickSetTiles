@@ -1,5 +1,7 @@
 package com.wizzwuz.quicksettiles.ui
 
+import com.wizzwuz.quicksettiles.R
+
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
@@ -50,7 +52,7 @@ class InternalPluginActivity : Activity() {
 
             val isInternal = caller == null || caller == packageName
             if (!isInternal && !repo.isPrivateActivityLaunchable()) {
-                Toast.makeText(this, "QuickSetTiles: External launching of private activities is disabled in settings.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.plugin_quicksettiles_external_launching_of_private_activiti), Toast.LENGTH_LONG).show()
                 cleanFinish()
                 return
             }
@@ -98,7 +100,7 @@ class InternalPluginActivity : Activity() {
             ?: intent.getStringExtra(EXTRA_INTENT_ALT)
 
         if (intentUri.isNullOrBlank()) {
-            Toast.makeText(this, "QuickSetTiles: No target intent specified", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.plugin_quicksettiles_no_target_intent_specified), Toast.LENGTH_SHORT).show()
             cleanFinish()
             return
         }
@@ -137,12 +139,12 @@ class InternalPluginActivity : Activity() {
                     targetIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(targetIntent)
                 } catch (e: Throwable) {
-                    Toast.makeText(this, "QuickSetTiles Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.plugin_quicksettiles_error, e.message ?: ""), Toast.LENGTH_SHORT).show()
                 }
                 cleanFinish()
             }
         } catch (e: Throwable) {
-            Toast.makeText(this, "QuickSetTiles Parse Error: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.plugin_quicksettiles_parse_error, e.message ?: ""), Toast.LENGTH_SHORT).show()
             cleanFinish()
         }
     }

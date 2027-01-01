@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.tiles
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -99,7 +103,7 @@ fun TilesListScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = if (isActiveTab) "Active tiles" else "Inactive tiles",
+                text = if (isActiveTab) stringResource(R.string.tiles_active_tiles) else stringResource(R.string.tiles_inactive_tiles),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold
             )
@@ -153,12 +157,12 @@ fun TilesListScreen(
                                 modifier = Modifier.size(56.dp)
                             )
                             Text(
-                                text = "No Matching Tiles",
+                                text = stringResource(R.string.tiles_no_matching_tiles),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "No tiles found matching \"$searchQuery\".",
+                                text = stringResource(R.string.tiles_no_tiles_found_matching, searchQuery),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp)
@@ -171,15 +175,15 @@ fun TilesListScreen(
                                 modifier = Modifier.size(56.dp)
                             )
                             Text(
-                                text = if (isActiveTab) "No Active Tiles" else "No Inactive Tiles",
+                                text = if (isActiveTab) stringResource(R.string.tiles_no_active_tiles) else stringResource(R.string.tiles_no_inactive_tiles),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = if (isActiveTab)
-                                    "Tap the center Plus (+) button below to create your first custom Quick Settings tile!"
+                                    stringResource(R.string.tiles_tap_the_center_plus_button_below_to_create_your_firs)
                                 else
-                                    "Deactivated tiles will appear here so you can re-enable them anytime.",
+                                    stringResource(R.string.tiles_deactivated_tiles_will_appear_here_so_you_can_re_ena),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 8.dp)
@@ -188,7 +192,7 @@ fun TilesListScreen(
                                 Button(onClick = onAddTileClick) {
                                     Icon(Icons.Default.Add, contentDescription = null)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Create Tile")
+                                    Text(stringResource(R.string.create_tile))
                                 }
                             }
                         }
@@ -218,18 +222,18 @@ fun TilesListScreen(
                             modifier = Modifier.size(56.dp)
                         )
                         Text(
-                            text = "No ${selectedCategory?.displayName ?: ""} Tiles",
+                            text = stringResource(R.string.tiles_no_category, selectedCategory?.let { stringResource(it.displayNameRes) } ?: ""),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "There are no ${selectedCategory?.displayName?.lowercase() ?: ""} tiles in ${if (isActiveTab) "active" else "inactive"} tiles.",
+                            text = stringResource(R.string.tiles_no_category_in_tab, selectedCategory?.let { stringResource(it.displayNameRes).lowercase() } ?: "", stringResource(if (isActiveTab) R.string.common_active else R.string.common_inactive)),
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
                         FilledTonalButton(onClick = { selectedCategory = null }) {
-                            Text("Show All Tiles (${tiles.size})")
+                            Text(stringResource(R.string.tiles_show_all_tiles, tiles.size))
                         }
                     }
                 }
@@ -379,7 +383,7 @@ fun TilesListScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Check,
-                                                contentDescription = "Selected",
+                                                contentDescription = stringResource(R.string.main_selected_2),
                                                 tint = MaterialTheme.colorScheme.onPrimary,
                                                 modifier = Modifier.size(11.dp)
                                             )
@@ -387,7 +391,7 @@ fun TilesListScreen(
                                     }
                                 }
 
-                                // Details: Tile Name and "Tile X" pill below
+                                // Details: Tile Name and stringResource(R.string.tiles_tile_x) pill below
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.Center
@@ -407,7 +411,7 @@ fun TilesListScreen(
                                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                         ) {
                                             Text(
-                                                text = "Tile ${tile.slotNumber}",
+                                                text = stringResource(R.string.tiles_tile, tile.slotNumber),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -435,7 +439,7 @@ fun TilesListScreen(
                                                         coroutineScope.launch {
                                                             QsTileManager.removeTile(context, tile.slotNumber)
                                                             onToggleAddToQs(tile, false)
-                                                            Toast.makeText(context, "Tile removed from Quick Settings", Toast.LENGTH_SHORT).show()
+                                                            Toast.makeText(context, context.getString(R.string.tiles_tile_removed_from_quick_settings), Toast.LENGTH_SHORT).show()
                                                         }
                                                     } else {
                                                         coroutineScope.launch {
@@ -447,9 +451,9 @@ fun TilesListScreen(
                                                                 iconBitmap = previewBitmap
                                                             )
                                                             if (addedAtEnd) {
-                                                                Toast.makeText(context, "Tile added to the end of Quick Settings", Toast.LENGTH_SHORT).show()
+                                                                Toast.makeText(context, context.getString(R.string.tiles_tile_added_to_the_end_of_quick_settings), Toast.LENGTH_SHORT).show()
                                                             } else {
-                                                                Toast.makeText(context, "Tile enabled in Quick Settings edit panel", Toast.LENGTH_SHORT).show()
+                                                                Toast.makeText(context, context.getString(R.string.tiles_tile_enabled_in_quick_settings_edit_panel), Toast.LENGTH_SHORT).show()
                                                             }
                                                         }
                                                     }
@@ -458,7 +462,7 @@ fun TilesListScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = if (tile.isAddedToQs) Icons.Default.CheckCircle else Icons.Default.AddCircleOutline,
-                                                    contentDescription = if (tile.isAddedToQs) "Tile added to Quick Settings (tap to remove)" else "Add to Quick Settings",
+                                                    contentDescription = if (tile.isAddedToQs) stringResource(R.string.tiles_tile_added_to_quick_settings_tap_to_remove) else stringResource(R.string.tiles_add_to_quick_settings),
                                                     tint = if (tile.isAddedToQs) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -475,7 +479,7 @@ fun TilesListScreen(
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                                                 modifier = Modifier.height(32.dp)
                                             ) {
-                                                Text("Disable", fontSize = 12.sp)
+                                                Text(stringResource(R.string.tiles_disable), fontSize = 12.sp)
                                             }
                                         } else {
                                             // Add button to activate and move to active tab
@@ -484,7 +488,7 @@ fun TilesListScreen(
                                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
                                                 modifier = Modifier.height(32.dp)
                                             ) {
-                                                Text("Add", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                Text(stringResource(R.string.tiles_add), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
 
@@ -494,7 +498,7 @@ fun TilesListScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.DeleteOutline,
-                                                contentDescription = "Delete Tile",
+                                                contentDescription = stringResource(R.string.create_tile_delete_tile),
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(20.dp)
                                             )
@@ -529,7 +533,7 @@ fun TilesListScreen(
                     if (willBeAdded) {
                         if (!targetTile.isActive) {
                             onActivateTile(targetTile)
-                            Toast.makeText(context, "'${targetTile.name}' activated and ready in active tiles", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.tiles_activated_and_ready_in_active_tiles, targetTile.name), Toast.LENGTH_SHORT).show()
                         } else {
                             onToggleAddToQs(targetTile, true)
                             val added = QsTileManager.addTileToLast(
@@ -539,15 +543,15 @@ fun TilesListScreen(
                                 iconBitmap = previewBitmap
                             )
                             if (added) {
-                                Toast.makeText(context, "Tile added to Quick Settings", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.tiles_tile_added_to_quick_settings), Toast.LENGTH_SHORT).show()
                             } else {
-                                Toast.makeText(context, "Tile enabled in Quick Settings edit panel", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.tiles_tile_enabled_in_quick_settings_edit_panel), Toast.LENGTH_SHORT).show()
                             }
                         }
                     } else {
                         QsTileManager.removeTile(context, targetTile.slotNumber)
                         onToggleAddToQs(targetTile, false)
-                        Toast.makeText(context, "Tile removed from Quick Settings", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.tiles_tile_removed_from_quick_settings), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -561,10 +565,10 @@ fun TilesListScreen(
                     if (isActiveTab) {
                         QsTileManager.removeTile(context, targetTile.slotNumber)
                         onInactivateTile(targetTile)
-                        Toast.makeText(context, "'${targetTile.name}' disabled and moved to inactive tiles", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.tiles_disabled_and_moved_to_inactive_tiles, targetTile.name), Toast.LENGTH_SHORT).show()
                     } else {
                         onActivateTile(targetTile)
-                        Toast.makeText(context, "'${targetTile.name}' enabled and moved to active tiles", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.tiles_enabled_and_moved_to_active_tiles, targetTile.name), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -580,8 +584,8 @@ fun TilesListScreen(
         val target = tileToDelete!!
         AlertDialog(
             onDismissRequest = { tileToDelete = null },
-            title = { Text("Delete Tile") },
-            text = { Text("Are you sure you want to permanently delete '${target.name}'?") },
+            title = { Text(stringResource(R.string.create_tile_delete_tile)) },
+            text = { Text(stringResource(R.string.tiles_are_you_sure_you_want_to_permanently_delete, target.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -590,11 +594,11 @@ fun TilesListScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.main_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { tileToDelete = null }) { Text("Cancel") }
+                TextButton(onClick = { tileToDelete = null }) { Text(stringResource(R.string.main_cancel)) }
             }
         )
     }
@@ -681,7 +685,7 @@ fun TileGridItem(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.main_selected_2),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(11.dp)
                     )
@@ -711,7 +715,7 @@ fun TileGridItem(
         // Subtitle: (Tile X) / (Active) / (Inactive) - ALWAYS visible with explicit color
         Text(
             text = if (tile.isActive && tile.slotNumber in 1..TileRepository.MAX_SLOTS) {
-                "(Tile ${tile.slotNumber})"
+                stringResource(R.string.tiles_tile_2, tile.slotNumber)
             } else if (tile.isActive) {
                 "(Active)"
             } else {
@@ -822,7 +826,7 @@ fun TileContextMenuDialog(
 
                 Text(
                     text = if (tile.isActive && tile.slotNumber in 1..TileRepository.MAX_SLOTS) {
-                        "(Tile ${tile.slotNumber})"
+                        stringResource(R.string.tiles_tile_2, tile.slotNumber)
                     } else if (tile.isActive) {
                         "(Active)"
                     } else {
@@ -849,12 +853,12 @@ fun TileContextMenuDialog(
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                     ) {
-                        // (a) "Add" or "Remove"
+                        // (a) stringResource(R.string.tiles_add) or stringResource(R.string.dialog_remove)
                         val isAdded = tile.isAddedToQs
                         TileContextMenuItem(
                             icon = if (isAdded) Icons.Default.RemoveCircleOutline else Icons.Default.AddCircleOutline,
-                            title = if (isAdded) "Remove" else "Add",
-                            subtitle = if (isAdded) "Remove from QS panel" else "Add to QS panel",
+                            title = if (isAdded) stringResource(R.string.dialog_remove) else stringResource(R.string.tiles_add),
+                            subtitle = if (isAdded) stringResource(R.string.tiles_remove_from_qs_panel) else stringResource(R.string.tiles_add_to_qs_panel),
                             iconTint = MaterialTheme.colorScheme.primary,
                             onClick = onToggleAddToQs
                         )
@@ -864,11 +868,11 @@ fun TileContextMenuDialog(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
 
-                        // (b) "Select"
+                        // (b) stringResource(R.string.dialog_select)
                         TileContextMenuItem(
                             icon = Icons.Default.CheckCircleOutline,
-                            title = "Select",
-                            subtitle = "Select tile",
+                            title = stringResource(R.string.dialog_select),
+                            subtitle = stringResource(R.string.tiles_select_tile),
                             iconTint = MaterialTheme.colorScheme.primary,
                             onClick = onSelect
                         )
@@ -878,11 +882,11 @@ fun TileContextMenuDialog(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
 
-                        // (c) "Disable" or "Enable"
+                        // (c) stringResource(R.string.tiles_disable) or stringResource(R.string.tiles_enable)
                         TileContextMenuItem(
                             icon = if (isActiveTab) Icons.Default.PauseCircleOutline else Icons.Default.PlayCircleOutline,
-                            title = if (isActiveTab) "Disable" else "Enable",
-                            subtitle = if (isActiveTab) "Move to inactive tiles" else "Move to active tiles",
+                            title = if (isActiveTab) stringResource(R.string.tiles_disable) else stringResource(R.string.tiles_enable),
+                            subtitle = if (isActiveTab) stringResource(R.string.tiles_move_to_inactive_tiles) else stringResource(R.string.tiles_move_to_active_tiles),
                             iconTint = MaterialTheme.colorScheme.secondary,
                             onClick = onDisableOrEnable
                         )
@@ -892,11 +896,11 @@ fun TileContextMenuDialog(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
                         )
 
-                        // (d) "Delete"
+                        // (d) stringResource(R.string.main_delete)
                         TileContextMenuItem(
                             icon = Icons.Default.DeleteOutline,
-                            title = "Delete",
-                            subtitle = "Delete tile permanently",
+                            title = stringResource(R.string.main_delete),
+                            subtitle = stringResource(R.string.tiles_delete_tile_permanently),
                             iconTint = MaterialTheme.colorScheme.error,
                             textColor = MaterialTheme.colorScheme.error,
                             onClick = onDelete
@@ -963,7 +967,7 @@ fun CategoriesPanel(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp)
     ) {
-        // "All" button
+        // stringResource(R.string.tiles_all) button
         item {
             val isSelected = selectedCategory == null
             FilterChip(
@@ -971,7 +975,7 @@ fun CategoriesPanel(
                 onClick = { onSelectCategory(null) },
                 label = {
                     Text(
-                        text = if (tiles.isNotEmpty()) "All (${tiles.size})" else "All",
+                        text = if (tiles.isNotEmpty()) stringResource(R.string.tiles_all_2, tiles.size) else stringResource(R.string.tiles_all),
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )
                 },
@@ -1011,7 +1015,7 @@ fun CategoriesPanel(
                 },
                 label = {
                     Text(
-                        text = if (count > 0) "${type.displayName} ($count)" else type.displayName,
+                        text = if (count > 0) "${stringResource(type.displayNameRes)} ($count)" else stringResource(type.displayNameRes),
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )
                 },

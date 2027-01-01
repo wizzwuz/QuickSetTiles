@@ -1,28 +1,31 @@
 package com.wizzwuz.quicksettiles.model
 
+import androidx.annotation.StringRes
+import com.wizzwuz.quicksettiles.R
+
 import org.json.JSONObject
 import java.util.UUID
 
-enum class TileType(val displayName: String) {
-    APPS("Apps"),
-    WEBSITE("Website"),
-    SHORTCUT("Shortcut"),
-    ACTIVITY("Activity"),
-    INTENT("Intent"),
-    SHELL("Shell"),
-    FILES("Files"),
-    FOLDERS("Folders"),
-    COLLECTION("Collection"),
-    CONTACTS("Contacts"),
-    SPLIT_APPS("Split Apps")
+enum class TileType(@StringRes val displayNameRes: Int) {
+    APPS(R.string.type_apps),
+    WEBSITE(R.string.type_website),
+    SHORTCUT(R.string.type_shortcut),
+    ACTIVITY(R.string.type_activity),
+    INTENT(R.string.type_intent),
+    SHELL(R.string.type_shell),
+    FILES(R.string.type_files),
+    FOLDERS(R.string.type_folders),
+    COLLECTION(R.string.model_collection),
+    CONTACTS(R.string.model_contacts),
+    SPLIT_APPS(R.string.model_split_apps)
 }
 
-enum class TileSortOrder(val title: String) {
-    NAME_ASC("Name (A-Z)"),
-    NAME_DESC("Name (Z-A)"),
-    LAST_UPDATED("Last updated"),
-    TILE_NUMBER_ASC("Tile number (ascending)"),
-    TILE_NUMBER_DESC("Tile number (descending)")
+enum class TileSortOrder(@StringRes val titleRes: Int) {
+    NAME_ASC(R.string.model_name_a_z),
+    NAME_DESC(R.string.model_name_z_a),
+    LAST_UPDATED(R.string.model_last_updated),
+    TILE_NUMBER_ASC(R.string.model_tile_number_ascending),
+    TILE_NUMBER_DESC(R.string.model_tile_number_descending)
 }
 
 enum class IconSourceType {
@@ -64,10 +67,10 @@ data class IconConfig(
     }
 }
 
-enum class TileVisualState(val label: String) {
-    ENABLED("Always Enabled"),
-    DISABLED("Always Disabled"),
-    TOGGLE("Toggle (Both)")
+enum class TileVisualState(@StringRes val labelRes: Int) {
+    ENABLED(R.string.model_always_enabled),
+    DISABLED(R.string.model_always_disabled),
+    TOGGLE(R.string.model_toggle_both)
 }
 
 data class ShellStep(

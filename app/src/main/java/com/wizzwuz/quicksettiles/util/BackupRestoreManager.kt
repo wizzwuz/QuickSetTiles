@@ -1,5 +1,7 @@
 package com.wizzwuz.quicksettiles.util
 
+import com.wizzwuz.quicksettiles.R
+
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
@@ -155,14 +157,14 @@ object BackupRestoreManager {
     fun peekBackup(context: Context, uri: Uri): Result<BackupPreview> {
         return try {
             context.contentResolver.openInputStream(uri)?.use { stream ->
-                peekBackup(stream)
-            } ?: Result.failure(Exception("Cannot open input stream from URI"))
+                peekBackup(context, stream)
+            } ?: Result.failure(Exception(context.getString(R.string.backup_cannot_open_input_stream_from_uri)))
         } catch (e: Throwable) {
             Result.failure(e)
         }
     }
 
-    fun peekBackup(inputStream: InputStream): Result<BackupPreview> {
+    fun peekBackup(context: Context, inputStream: InputStream): Result<BackupPreview> {
         return try {
             val buffered = if (inputStream is BufferedInputStream) inputStream else BufferedInputStream(inputStream)
             buffered.mark(16)
@@ -188,7 +190,7 @@ object BackupRestoreManager {
                     }
                 }
                 if (jsonString == null) {
-                    return Result.failure(Exception("Invalid .bak archive: missing $BACKUP_JSON_ENTRY"))
+                    return Result.failure(Exception(context.getString(R.string.backup_invalid_bak_archive_missing, BACKUP_JSON_ENTRY)))
                 }
                 val root = JSONObject(jsonString!!)
                 val tilesArray = root.optJSONArray("tiles")
@@ -268,7 +270,7 @@ object BackupRestoreManager {
         return try {
             context.contentResolver.openInputStream(uri)?.use { stream ->
                 restoreBackup(context, stream)
-            } ?: Result.failure(Exception("Cannot open input stream from URI"))
+            } ?: Result.failure(Exception(context.getString(R.string.backup_cannot_open_input_stream_from_uri)))
         } catch (e: Throwable) {
             Result.failure(e)
         }
@@ -314,7 +316,7 @@ object BackupRestoreManager {
                         entry = zis.nextEntry
                     }
                 }
-                json ?: return Result.failure(Exception("Invalid .bak archive: missing $BACKUP_JSON_ENTRY"))
+                json ?: return Result.failure(Exception(context.getString(R.string.backup_invalid_bak_archive_missing, BACKUP_JSON_ENTRY)))
             } else {
                 val rawJson = buffered.bufferedReader(Charsets.UTF_8).readText()
                 // Extract any Base64 icons from legacy JSON with strict path sanitization
@@ -394,7 +396,7 @@ object BackupRestoreManager {
             val root = JSONObject(jsonString)
             val version = root.optInt("version", 1)
             if (version > BACKUP_VERSION) {
-                return Result.failure(Exception("Unsupported backup version: $version"))
+                return Result.failure(Exception(context.getString(R.string.backup_unsupported_backup_version, version)))
             }
 
             val iconsDir = File(context.filesDir, "icons").apply { if (!exists()) mkdirs() }

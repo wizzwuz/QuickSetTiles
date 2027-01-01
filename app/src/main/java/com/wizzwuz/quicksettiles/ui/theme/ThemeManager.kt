@@ -1,15 +1,17 @@
 package com.wizzwuz.quicksettiles.ui.theme
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.wizzwuz.quicksettiles.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class AppThemeMode(val title: String) {
-    SYSTEM("Follow System"),
-    LIGHT("Light"),
-    DARK("Dark"),
-    AMOLED("AMOLED Dark")
+enum class AppThemeMode(@StringRes val titleRes: Int) {
+    SYSTEM(R.string.theme_follow_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark),
+    AMOLED(R.string.theme_amoled_dark)
 }
 
 object ThemeManager {

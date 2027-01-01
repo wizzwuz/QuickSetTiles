@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
@@ -181,7 +185,7 @@ fun CollectionPopupScreen(
 
                     if (collectionItems.isEmpty()) {
                         Text(
-                            "No tiles in collection",
+                            stringResource(R.string.collection_popup_no_tiles_in_collection),
                             fontSize = 12.sp,
                             modifier = Modifier.padding(8.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -419,7 +423,7 @@ private fun executeCollectionItem(context: android.content.Context, repo: TileRe
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     context.startActivity(launchIntent)
                 } else {
-                    Toast.makeText(context, "App not installed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, context.getString(R.string.collection_popup_app_not_installed), Toast.LENGTH_SHORT).show()
                 }
             }
             TileType.WEBSITE -> {
@@ -440,7 +444,7 @@ private fun executeCollectionItem(context: android.content.Context, repo: TileRe
                     collectionScope.launch {
                         val res = AppHelper.launchActivityPrivileged(context, comp.packageName, comp.className)
                         res.onFailure { err ->
-                            Toast.makeText(context, "Failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.collection_popup_failed, err.message ?: ""), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -505,7 +509,7 @@ private fun executeCollectionItem(context: android.content.Context, repo: TileRe
                         if (result.exitCode != 0) {
                             LogManager.logError(
                                 "CollectionShell",
-                                "Shell tile '${item.name}' failed: exit ${result.exitCode}: ${result.output}"
+                                context.getString(R.string.collection_popup_shell_tile_failed_exit, item.name, result.exitCode, result.output)
                             )
                         }
                     } finally {
@@ -574,6 +578,6 @@ private fun executeCollectionItem(context: android.content.Context, repo: TileRe
             }
         }
     } catch (e: Throwable) {
-        Toast.makeText(context, "Failed: ${e.message}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.collection_popup_failed_2, e.message ?: ""), Toast.LENGTH_SHORT).show()
     }
 }

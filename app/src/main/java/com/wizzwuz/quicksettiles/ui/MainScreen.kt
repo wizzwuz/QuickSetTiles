@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
@@ -140,13 +144,13 @@ fun MainScreen() {
                     TopAppBar(
                         title = {
                             Text(
-                                text = "${selectedTileIds.size} selected",
+                                text = stringResource(R.string.main_selected, selectedTileIds.size),
                                 fontWeight = FontWeight.Bold
                             )
                         },
                         navigationIcon = {
                             IconButton(onClick = { selectedTileIds = emptySet() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Close selection")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.main_close_selection))
                             }
                         },
                         actions = {
@@ -162,19 +166,19 @@ fun MainScreen() {
                                                 repository.inactivateTile(id)
                                             }
                                         }
-                                        Toast.makeText(context, "${targetIds.size} tile(s) disabled", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.main_tile_s_disabled, targetIds.size), Toast.LENGTH_SHORT).show()
                                     } else {
                                         targetIds.forEach { id ->
                                             repository.activateTile(id)
                                         }
-                                        Toast.makeText(context, "${targetIds.size} tile(s) enabled", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.main_tile_s_enabled, targetIds.size), Toast.LENGTH_SHORT).show()
                                     }
                                     selectedTileIds = emptySet()
                                 }
                             }) {
                                 Icon(
                                     imageVector = if (selectedTab == 0) Icons.Default.PauseCircleOutline else Icons.Default.PlayCircleOutline,
-                                    contentDescription = if (selectedTab == 0) "Disable Selected" else "Enable Selected"
+                                    contentDescription = if (selectedTab == 0) stringResource(R.string.main_disable_selected) else stringResource(R.string.main_enable_selected)
                                 )
                             }
                             // Select All icon
@@ -186,13 +190,13 @@ fun MainScreen() {
                                     selectedTileIds = currentList.map { it.id }.toSet()
                                 }
                             }) {
-                                Icon(Icons.Default.SelectAll, contentDescription = "Select All")
+                                Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.main_select_all))
                             }
                             // Delete icon
                             IconButton(onClick = { showBatchDeleteDialog = true }) {
                                 Icon(
                                     Icons.Default.Delete,
-                                    contentDescription = "Delete Selected",
+                                    contentDescription = stringResource(R.string.main_delete_selected),
                                     tint = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -209,7 +213,7 @@ fun MainScreen() {
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
                                     placeholder = {
-                                        Text("Search tiles...", fontSize = 14.sp)
+                                        Text(stringResource(R.string.main_search_tiles), fontSize = 14.sp)
                                     },
                                     singleLine = true,
                                     trailingIcon = {
@@ -217,7 +221,7 @@ fun MainScreen() {
                                             IconButton(onClick = { searchQuery = "" }) {
                                                 Icon(
                                                     Icons.Default.Close,
-                                                    contentDescription = "Clear search",
+                                                    contentDescription = stringResource(R.string.main_clear_search),
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
@@ -255,11 +259,11 @@ fun MainScreen() {
                                     isSearchOpen = false
                                     searchQuery = ""
                                 }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Close search")
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.main_close_search))
                                 }
                             } else {
                                 IconButton(onClick = { isSearchOpen = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Search tiles by name")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.main_search_tiles_by_name))
                                 }
                             }
 
@@ -267,7 +271,7 @@ fun MainScreen() {
 
                             Box {
                                 IconButton(onClick = { showSortMenu = true }) {
-                                    Icon(Icons.Default.Sort, contentDescription = "Sort Tiles")
+                                    Icon(Icons.Default.Sort, contentDescription = stringResource(R.string.main_sort_tiles))
                                 }
                                 DropdownMenu(
                                     expanded = showSortMenu,
@@ -277,7 +281,7 @@ fun MainScreen() {
                                         DropdownMenuItem(
                                             text = {
                                                 Text(
-                                                    text = order.title,
+                                                    text = stringResource(order.titleRes),
                                                     fontWeight = if (order == sortOrder) FontWeight.Bold else FontWeight.Normal
                                                 )
                                             },
@@ -295,7 +299,7 @@ fun MainScreen() {
                                                 if (order == sortOrder) {
                                                     Icon(
                                                         Icons.Default.Check,
-                                                        contentDescription = "Selected",
+                                                        contentDescription = stringResource(R.string.main_selected_2),
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(18.dp)
                                                     )
@@ -311,7 +315,7 @@ fun MainScreen() {
                             }
 
                             IconButton(onClick = { currentDestination = MainDestination.SETTINGS }) {
-                                Icon(Icons.Default.Settings, contentDescription = "Settings")
+                                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.main_settings))
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -350,13 +354,13 @@ fun MainScreen() {
                             ) {
                                 Icon(
                                     imageVector = if (selectedTab == 0) Icons.Default.CheckCircle else Icons.Default.CheckCircleOutline,
-                                    contentDescription = "Active Tiles"
+                                    contentDescription = stringResource(R.string.active_tiles)
                                 )
                             }
                         },
                         label = {
                             Text(
-                                "Active Tiles",
+                                stringResource(R.string.active_tiles),
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 12.sp
                             )
@@ -384,7 +388,7 @@ fun MainScreen() {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = "Create Tile",
+                                contentDescription = stringResource(R.string.create_tile),
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -411,13 +415,13 @@ fun MainScreen() {
                             ) {
                                 Icon(
                                     imageVector = if (selectedTab == 1) Icons.Default.PauseCircle else Icons.Default.PauseCircleOutline,
-                                    contentDescription = "Inactive Tiles"
+                                    contentDescription = stringResource(R.string.inactive_tiles)
                                 )
                             }
                         },
                         label = {
                             Text(
-                                "Inactive Tiles",
+                                stringResource(R.string.inactive_tiles),
                                 fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 12.sp
                             )
@@ -568,7 +572,7 @@ fun MainScreen() {
                                 )
                             )
                             editingTile = current.copy(
-                                name = if (current.name.isBlank() || current.name == "Tile") act.simpleName else current.name,
+                                name = if (current.name.isBlank() || current.name == context.getString(R.string.model_tile)) act.simpleName else current.name,
                                 type = TileType.ACTIVITY,
                                 targetData = "${app.packageName}/${act.fullName}",
                                 iconConfig = current.iconConfig.copy(
@@ -597,8 +601,8 @@ fun MainScreen() {
     if (showBatchDeleteDialog && selectedTileIds.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showBatchDeleteDialog = false },
-            title = { Text("Delete Tiles") },
-            text = { Text("Are you sure you want to permanently delete ${selectedTileIds.size} selected tile(s)?") },
+            title = { Text(stringResource(R.string.main_delete_tiles)) },
+            text = { Text(stringResource(R.string.main_are_you_sure_you_want_to_permanently_delete_selected, selectedTileIds.size)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -608,12 +612,12 @@ fun MainScreen() {
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.main_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showBatchDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.main_cancel))
                 }
             }
         )

@@ -29,7 +29,7 @@ class QuickTilesApp : Application() {
         // Initialize repository eagerly
         TileRepository.getInstance(this)
         // Initialize Shizuku binder and listeners eagerly
-        ShizukuHelper.init()
+        ShizukuHelper.init(this)
         // Ensure WRITE_SECURE_SETTINGS is granted if Shizuku / Root is present
         applicationScope.launch {
             com.wizzwuz.quicksettiles.util.QsTileManager.ensurePermission(this@QuickTilesApp)
