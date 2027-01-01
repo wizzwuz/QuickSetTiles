@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -96,13 +100,13 @@ fun AppPickerSheet(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Select App",
+                            text = stringResource(R.string.app_picker_select_app),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         if (!isLoading) {
                             Text(
-                                text = "${filteredApps.size} apps available",
+                                text = stringResource(R.string.app_picker_apps_available, filteredApps.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -115,13 +119,13 @@ fun AppPickerSheet(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier.padding(end = 4.dp)
                         ) {
-                            Text("Split", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.app_picker_split), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.app_picker_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -133,11 +137,11 @@ fun AppPickerSheet(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search installed apps...", fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.app_picker_search_installed_apps), fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.activity_picker_search),
                             modifier = Modifier.size(20.dp)
                         )
                     },
@@ -146,7 +150,7 @@ fun AppPickerSheet(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.activity_picker_clear),
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -168,7 +172,7 @@ fun AppPickerSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = if (showSystemApps) "Showing all apps (user & system)" else "Showing user apps only",
+                        text = if (showSystemApps) stringResource(R.string.app_picker_showing_all_apps_user_system) else stringResource(R.string.app_picker_showing_user_apps_only),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -178,7 +182,7 @@ fun AppPickerSheet(
                         onClick = { showSystemApps = !showSystemApps },
                         label = {
                             Text(
-                                text = if (showSystemApps) "System: On" else "System: Off",
+                                text = if (showSystemApps) stringResource(R.string.activity_picker_system_on) else stringResource(R.string.activity_picker_system_off),
                                 fontSize = 11.sp
                             )
                         },
@@ -199,7 +203,7 @@ fun AppPickerSheet(
                 } else if (filteredApps.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (searchQuery.isNotBlank()) "No apps found matching \"$searchQuery\"" else "No apps found",
+                            text = if (searchQuery.isNotBlank()) stringResource(R.string.app_picker_no_apps_found_matching, searchQuery) else stringResource(R.string.app_picker_no_apps_found),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp
                         )
@@ -258,7 +262,7 @@ fun AppPickerSheet(
                                             color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
                                         ) {
                                             Text(
-                                                text = "System",
+                                                text = stringResource(R.string.app_picker_system),
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.secondary,

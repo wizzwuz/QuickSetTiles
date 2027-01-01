@@ -43,25 +43,25 @@ object IconProcessor {
         ensureMaterialIconsLoaded(context)
         val list = mutableListOf<Pair<String, String>>()
         val popularKeys = listOf(
-            "apps" to "App",
-            "web" to "Website",
-            "terminal" to "Terminal/Shell",
-            "folder" to "Folder",
-            "description" to "File",
-            "settings" to "Settings",
-            "star" to "Star",
-            "music_note" to "Music",
-            "camera_alt" to "Camera",
-            "flashlight_on" to "Flashlight",
-            "wifi" to "Wi-Fi",
-            "bluetooth" to "Bluetooth",
-            "battery_full" to "Battery",
-            "alarm" to "Alarm",
-            "dark_mode" to "Dark Mode",
-            "sync" to "Sync",
-            "lock" to "Lock",
-            "volume_up" to "Volume",
-            "power_settings_new" to "Power"
+            "apps" to context.getString(R.string.icon_preset_app),
+            "web" to context.getString(R.string.type_website),
+            "terminal" to context.getString(R.string.common_terminal_shell),
+            "folder" to context.getString(R.string.icon_preset_folder),
+            "description" to context.getString(R.string.icon_preset_file),
+            "settings" to context.getString(R.string.main_settings),
+            "star" to context.getString(R.string.icon_preset_star),
+            "music_note" to context.getString(R.string.icon_preset_music),
+            "camera_alt" to context.getString(R.string.icon_preset_camera),
+            "flashlight_on" to context.getString(R.string.icon_preset_flashlight),
+            "wifi" to context.getString(R.string.common_wi_fi),
+            "bluetooth" to context.getString(R.string.dialog_bluetooth),
+            "battery_full" to context.getString(R.string.icon_preset_battery),
+            "alarm" to context.getString(R.string.icon_preset_alarm),
+            "dark_mode" to context.getString(R.string.icon_preset_dark_mode),
+            "sync" to context.getString(R.string.icon_preset_sync),
+            "lock" to context.getString(R.string.icon_preset_lock),
+            "volume_up" to context.getString(R.string.icon_preset_volume),
+            "power_settings_new" to context.getString(R.string.icon_preset_power)
         )
         val popularKeySet = popularKeys.map { it.first }.toSet()
         popularKeys.forEach { (k, label) ->
@@ -181,18 +181,19 @@ object IconProcessor {
         }
     }
 
-    val PRESET_ICONS = listOf(
-        "tile_default" to "Default Tile",
-        "apps" to "App",
-        "web" to "Website",
-        "terminal" to "Terminal/Shell",
-        "folder" to "Folder",
-        "file" to "File",
-        "settings" to "Settings",
-        "star" to "Star",
-        "music" to "Music",
-        "camera" to "Camera",
-        "flash" to "Flashlight"
+    // Preset icon ids paired with their label string resources
+    val PRESET_ICONS: List<Pair<String, Int>> = listOf(
+        "tile_default" to R.string.icon_preset_default_tile,
+        "apps" to R.string.icon_preset_app,
+        "web" to R.string.type_website,
+        "terminal" to R.string.common_terminal_shell,
+        "folder" to R.string.icon_preset_folder,
+        "file" to R.string.icon_preset_file,
+        "settings" to R.string.main_settings,
+        "star" to R.string.icon_preset_star,
+        "music" to R.string.icon_preset_music,
+        "camera" to R.string.icon_preset_camera,
+        "flash" to R.string.icon_preset_flashlight
     )
 
     /**

@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.settings
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -67,7 +71,7 @@ fun SettingsScreen(
 
     var diagnostics by remember { mutableStateOf(ShizukuHelper.getDiagnostics(context)) }
     var logStats by remember { mutableStateOf<LogStats?>(null) }
-    var logContent by remember { mutableStateOf("Loading logs...") }
+    var logContent by remember { mutableStateOf(context.getString(R.string.settings_loading_logs)) }
     var showClearDialog by remember { mutableStateOf(false) }
 
     val logUpdateTrigger by LogManager.updateFlow.collectAsState()
@@ -82,10 +86,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.main_settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.activity_picker_back))
                     }
                 },
                 actions = {
@@ -95,10 +99,10 @@ fun SettingsScreen(
                             diagnostics = ShizukuHelper.getDiagnostics(context)
                             logStats = LogManager.getStats()
                             logContent = LogManager.readLogs(300)
-                            Toast.makeText(context, "Refreshed diagnostics & logs", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.settings_refreshed_diagnostics_logs), Toast.LENGTH_SHORT).show()
                         }
                     }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.settings_refresh))
                     }
                 }
             )
@@ -148,13 +152,13 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Theme",
+                                    text = stringResource(R.string.settings_theme),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = currentTheme.title,
+                                    text = stringResource(currentTheme.titleRes),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -164,7 +168,7 @@ fun SettingsScreen(
                         IconButton(onClick = { showThemeFlyout = true }) {
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Choose Theme",
+                                contentDescription = stringResource(R.string.settings_choose_theme),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -178,7 +182,7 @@ fun SettingsScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = mode.title,
+                                        text = stringResource(mode.titleRes),
                                         fontWeight = if (mode == currentTheme) FontWeight.Bold else FontWeight.Normal
                                     )
                                 },
@@ -198,7 +202,7 @@ fun SettingsScreen(
                                     if (mode == currentTheme) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Selected",
+                                            contentDescription = stringResource(R.string.main_selected_2),
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -244,13 +248,13 @@ fun SettingsScreen(
                         )
                         Column {
                             Text(
-                                text = "Tile Layout Style",
+                                text = stringResource(R.string.settings_tile_layout_style),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (isGridViewEnabled) "Grid View" else "Classic Card View",
+                                text = if (isGridViewEnabled) stringResource(R.string.settings_grid_view) else stringResource(R.string.settings_classic_card_view),
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -297,13 +301,13 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Grid Dimensions",
+                                    text = stringResource(R.string.settings_grid_dimensions),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = if (isGridDynamic) "Dynamic arrangement" else "$gridColumns columns × $gridRows rows",
+                                    text = if (isGridDynamic) stringResource(R.string.settings_dynamic_arrangement) else stringResource(R.string.settings_columns_rows, gridColumns, gridRows),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -320,7 +324,7 @@ fun SettingsScreen(
                                 onClick = { repository.setGridDynamic(true) },
                                 label = {
                                     Text(
-                                        text = "Dynamic",
+                                        text = stringResource(R.string.settings_dynamic),
                                         fontWeight = if (isGridDynamic) FontWeight.Bold else FontWeight.Normal,
                                         fontSize = 12.sp,
                                         modifier = Modifier.fillMaxWidth(),
@@ -341,7 +345,7 @@ fun SettingsScreen(
                                 onClick = { repository.setGridDynamic(false) },
                                 label = {
                                     Text(
-                                        text = "Custom Grid",
+                                        text = stringResource(R.string.settings_custom_grid),
                                         fontWeight = if (!isGridDynamic) FontWeight.Bold else FontWeight.Normal,
                                         fontSize = 12.sp,
                                         modifier = Modifier.fillMaxWidth(),
@@ -361,7 +365,7 @@ fun SettingsScreen(
 
                         if (isGridDynamic) {
                             Text(
-                                text = "Dynamic (original grid arrangement when app is resized or in split-screen mode)",
+                                text = stringResource(R.string.settings_dynamic_original_grid_arrangement_when_app_is_resize),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -380,7 +384,7 @@ fun SettingsScreen(
                                             repository.setGridColumns(num)
                                         }
                                     },
-                                    label = { Text("Columns") },
+                                    label = { Text(stringResource(R.string.settings_columns)) },
                                     placeholder = { Text("3") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
@@ -397,7 +401,7 @@ fun SettingsScreen(
                                             repository.setGridRows(num)
                                         }
                                     },
-                                    label = { Text("Rows") },
+                                    label = { Text(stringResource(R.string.settings_rows)) },
                                     placeholder = { Text("4") },
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     singleLine = true,
@@ -405,7 +409,7 @@ fun SettingsScreen(
                                 )
                             }
                             Text(
-                                text = "Enter number of columns and rows to arrange the tile grid.",
+                                text = stringResource(R.string.settings_enter_number_of_columns_and_rows_to_arrange_the_tile),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -445,13 +449,13 @@ fun SettingsScreen(
                         )
                         Column {
                             Text(
-                                text = "Categories",
+                                text = stringResource(R.string.settings_categories),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = if (showCategories) "Categories panel enabled" else "Categories panel disabled",
+                                text = if (showCategories) stringResource(R.string.settings_categories_panel_enabled) else stringResource(R.string.settings_categories_panel_disabled),
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -494,14 +498,14 @@ fun SettingsScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
-                                    text = "Private Activity Launchable",
+                                    text = stringResource(R.string.settings_private_activity_launchable),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Allow selecting and launching non-exported/private activities using privileged access (Shizuku, Superuser Root, or Activity Launcher Plugin).",
+                                text = stringResource(R.string.settings_allow_selecting_and_launching_non_exported_private_a),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -527,7 +531,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "Execution Engine: ${if (diagnostics.isRootGranted) "Root access: Granted" else if (diagnostics.hasShizukuPermission) "Shizuku Service" else "Permission Required"}",
+                                text = stringResource(R.string.settings_execution_engine, stringResource(when { diagnostics.isRootGranted -> R.string.common_root_access_granted; diagnostics.hasShizukuPermission -> R.string.common_shizuku_service; else -> R.string.common_permission_required })),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -552,9 +556,9 @@ fun SettingsScreen(
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             BackupRestoreManager.createBackup(context, output)
                         }
-                        Toast.makeText(context, "Backup exported successfully (.bak)!", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.settings_backup_exported_successfully_bak), Toast.LENGTH_LONG).show()
                     } catch (e: Throwable) {
-                        Toast.makeText(context, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.settings_export_failed, e.message ?: ""), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -573,10 +577,10 @@ fun SettingsScreen(
                             pendingRestoreUri = uri
                             showRestoreConfirmDialog = true
                         } else {
-                            Toast.makeText(context, "Failed to read backup: ${peekResult.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, context.getString(R.string.settings_failed_to_read_backup, peekResult.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
                         }
                     } catch (e: Throwable) {
-                        Toast.makeText(context, "Failed to read backup: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, context.getString(R.string.settings_failed_to_read_backup_2, e.message ?: ""), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -599,13 +603,13 @@ fun SettingsScreen(
                         )
                         Column {
                             Text(
-                                text = "Backup & Restore",
+                                text = stringResource(R.string.settings_backup_restore),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Export or restore your quick settings tiles, custom icons, and application settings (.bak).",
+                                text = stringResource(R.string.settings_export_or_restore_your_quick_settings_tiles_custom_i),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -625,7 +629,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Backup", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_backup), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
 
                         OutlinedButton(
@@ -636,7 +640,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Restore", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_restore), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -648,11 +652,11 @@ fun SettingsScreen(
                         showRestoreConfirmDialog = false
                         pendingRestoreUri = null
                     },
-                    title = { Text("Restore Backup?") },
+                    title = { Text(stringResource(R.string.settings_restore_backup)) },
                     text = {
-                        val iconText = if (restoreIconCountPreview > 0) " and $restoreIconCountPreview custom icons" else ""
+                        val iconText = if (restoreIconCountPreview > 0) stringResource(R.string.settings_and_custom_icons, restoreIconCountPreview) else ""
                         val shellWarning = if (restoreShellCountPreview > 0) "\n\n⚠️ Caution: This backup contains $restoreShellCountPreview shell script tile(s). Only restore backups from trusted sources." else ""
-                        Text("This backup contains $restoreTileCountPreview tiles$iconText and application settings. Restoring will apply these settings and configure your tiles. Do you want to proceed?$shellWarning")
+                        Text(stringResource(R.string.settings_this_backup_contains_tiles_and_application_settings, restoreTileCountPreview, iconText, shellWarning))
                     },
                     confirmButton = {
                         Button(
@@ -664,23 +668,23 @@ fun SettingsScreen(
                                     val result = BackupRestoreManager.restoreBackup(context, uri)
                                     if (result.isSuccess) {
                                         val summary = result.getOrNull()
-                                        val iconsSummary = if ((summary?.restoredIconsCount ?: 0) > 0) " (${summary?.restoredIconsCount} icons restored)" else ""
+                                        val iconsSummary = if ((summary?.restoredIconsCount ?: 0) > 0) context.getString(R.string.settings_icons_restored, summary?.restoredIconsCount) else ""
                                         Toast.makeText(
                                             context,
-                                            "Restored ${summary?.tileCount ?: 0} tiles$iconsSummary and settings successfully!",
+                                            context.getString(R.string.settings_restored_tiles_and_settings_successfully, summary?.tileCount ?: 0, iconsSummary),
                                             Toast.LENGTH_LONG
                                         ).show()
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "Restore error: ${result.exceptionOrNull()?.message}",
+                                            context.getString(R.string.settings_restore_error, result.exceptionOrNull()?.message),
                                             Toast.LENGTH_LONG
                                         ).show()
                                     }
                                 }
                             }
                         ) {
-                            Text("Restore")
+                            Text(stringResource(R.string.settings_restore))
                         }
                     },
                     dismissButton = {
@@ -690,7 +694,7 @@ fun SettingsScreen(
                                 pendingRestoreUri = null
                             }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.main_cancel))
                         }
                     }
                 )
@@ -698,7 +702,7 @@ fun SettingsScreen(
 
             // 5. Privileged Access / Root & Shizuku Diagnostics
             Text(
-                text = "Privileged Access",
+                text = stringResource(R.string.settings_privileged_access),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -724,13 +728,13 @@ fun SettingsScreen(
                             )
                             Column {
                                 Text(
-                                    text = "Root Access Granted",
+                                    text = stringResource(R.string.common_root_access_granted),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 16.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    text = "Manager: ${diagnostics.rootManagerType.displayName}",
+                                    text = stringResource(R.string.settings_manager, stringResource(diagnostics.rootManagerType.displayNameRes)),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -738,23 +742,23 @@ fun SettingsScreen(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             DiagnosticRow(
-                                label = "Root Manager",
-                                value = diagnostics.rootManagerType.displayName,
+                                label = stringResource(R.string.settings_root_manager),
+                                value = stringResource(diagnostics.rootManagerType.displayNameRes),
                                 isOk = true
                             )
                             DiagnosticRow(
-                                label = "Superuser (su) Binary",
-                                value = "Present & Authorized (UID 0)",
+                                label = stringResource(R.string.settings_superuser_su_binary),
+                                value = stringResource(R.string.settings_present_authorized_uid_0),
                                 isOk = true
                             )
                             DiagnosticRow(
-                                label = "Active Execution Engine",
-                                value = "Root (su / UID 0) — Highest Priority",
+                                label = stringResource(R.string.settings_active_execution_engine),
+                                value = stringResource(R.string.settings_root_su_uid_0_highest_priority),
                                 isOk = true
                             )
                         }
                         Text(
-                            text = "Shell commands will use root access automatically. Shizuku is optional.",
+                            text = stringResource(R.string.settings_shell_commands_will_use_root_access_automatically_sh),
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -787,38 +791,38 @@ fun SettingsScreen(
                             tint = if (diagnostics.isShizukuRunning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                         )
                         Text(
-                            text = if (diagnostics.isShizukuRunning) "Shizuku Service Running" else "Shizuku Service Disconnected",
+                            text = if (diagnostics.isShizukuRunning) stringResource(R.string.settings_shizuku_service_running) else stringResource(R.string.settings_shizuku_service_disconnected),
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         if (diagnostics.isRootGranted) {
                             SuggestionChip(
                                 onClick = {},
-                                label = { Text("Optional (Root Active)", fontSize = 10.sp) }
+                                label = { Text(stringResource(R.string.settings_optional_root_active), fontSize = 10.sp) }
                             )
                         }
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         DiagnosticRow(
-                            label = "Permission Status",
-                            value = if (diagnostics.hasShizukuPermission) "Granted (UID 2000 ADB)" else if (diagnostics.isRootGranted) "Not needed (root active)" else "Not Granted",
+                            label = stringResource(R.string.settings_permission_status),
+                            value = if (diagnostics.hasShizukuPermission) stringResource(R.string.settings_granted_uid_2000_adb) else if (diagnostics.isRootGranted) stringResource(R.string.settings_not_needed_root_active) else stringResource(R.string.settings_not_granted),
                             isOk = diagnostics.hasShizukuPermission || diagnostics.isRootGranted
                         )
                         DiagnosticRow(
-                            label = "Shizuku Version / UID",
-                            value = if (diagnostics.isShizukuRunning) "v${diagnostics.shizukuVersion} (UID ${diagnostics.shizukuUid})" else "Unavailable",
+                            label = stringResource(R.string.settings_shizuku_version_uid),
+                            value = if (diagnostics.isShizukuRunning) "v${diagnostics.shizukuVersion} (UID ${diagnostics.shizukuUid})" else stringResource(R.string.settings_unavailable),
                             isOk = diagnostics.isShizukuRunning
                         )
                         DiagnosticRow(
-                            label = "Shevery App",
-                            value = if (diagnostics.isSheveryInstalled) "Installed (com.hamondev.shevery)" else "Not Detected",
+                            label = stringResource(R.string.settings_shevery_app),
+                            value = if (diagnostics.isSheveryInstalled) stringResource(R.string.settings_installed_com_hamondev_shevery) else stringResource(R.string.settings_not_detected),
                             isOk = diagnostics.isSheveryInstalled
                         )
                         if (!diagnostics.isRootGranted) {
                             DiagnosticRow(
-                                label = "Superuser (su) Binary",
-                                value = if (diagnostics.isRootBinaryPresent) "Present in PATH" else "Not Found",
+                                label = stringResource(R.string.settings_superuser_su_binary),
+                                value = if (diagnostics.isRootBinaryPresent) stringResource(R.string.settings_present_in_path) else stringResource(R.string.settings_not_found),
                                 isOk = diagnostics.isRootBinaryPresent
                             )
                         }
@@ -835,7 +839,7 @@ fun SettingsScreen(
                                     onClick = { ShizukuHelper.requestShizukuPermission(context) },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Request Shizuku Permission", fontSize = 12.sp)
+                                    Text(stringResource(R.string.settings_request_shizuku_permission), fontSize = 12.sp)
                                 }
                             }
 
@@ -849,14 +853,14 @@ fun SettingsScreen(
                                         target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         context.startActivity(target)
                                     } else {
-                                        Toast.makeText(context, "Neither Shevery nor Shizuku app is installed.", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_neither_shevery_nor_shizuku_app_is_installed), Toast.LENGTH_LONG).show()
                                     }
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Open Manager", fontSize = 12.sp)
+                                Text(stringResource(R.string.settings_open_manager), fontSize = 12.sp)
                             }
                         }
                     }
@@ -867,7 +871,7 @@ fun SettingsScreen(
             var isAboutExpanded by rememberSaveable { mutableStateOf(false) }
 
             Text(
-                text = "About",
+                text = stringResource(R.string.settings_about),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -910,13 +914,13 @@ fun SettingsScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "About QuickSetTiles",
+                            text = stringResource(R.string.settings_about_quicksettiles),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (isAboutExpanded) "Tap to hide details" else "Version ${BuildConfig.VERSION_NAME} • Tap to view details",
+                            text = if (isAboutExpanded) stringResource(R.string.settings_tap_to_hide_details) else stringResource(R.string.settings_version_tap_to_view_details, BuildConfig.VERSION_NAME),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -924,7 +928,7 @@ fun SettingsScreen(
 
                     Icon(
                         imageVector = if (isAboutExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = if (isAboutExpanded) "Collapse About" else "Expand About",
+                        contentDescription = if (isAboutExpanded) stringResource(R.string.settings_collapse_about) else stringResource(R.string.settings_expand_about),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
@@ -948,14 +952,14 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Error Log (log.txt)",
+                        text = stringResource(R.string.settings_error_log_log_txt),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
 
                     logStats?.let { stats ->
                         Text(
-                            text = "${stats.formattedSize} • ${stats.lineCount} lines",
+                            text = stringResource(R.string.settings_lines, stats.formattedSize, stats.lineCount),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -968,7 +972,7 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "Errors and shell command output are automatically logged to log.txt.",
+                            text = stringResource(R.string.settings_errors_and_shell_command_output_are_automatically_lo),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -995,27 +999,27 @@ fun SettingsScreen(
                                                 putExtra(Intent.EXTRA_TEXT, "QuickSetTiles Debug Log File (v${BuildConfig.VERSION_NAME})")
                                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                             }
-                                            context.startActivity(Intent.createChooser(shareIntent, "Export log.txt via"))
+                                            context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.settings_export_log_txt_via)))
                                         } catch (e: Throwable) {
-                                            Toast.makeText(context, "Export error: ${e.message}", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(context, context.getString(R.string.settings_export_error, e.message ?: ""), Toast.LENGTH_LONG).show()
                                         }
                                     } else {
-                                        Toast.makeText(context, "Log file is empty or not found.", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.settings_log_file_is_empty_or_not_found), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Export log.txt", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.settings_export_log_txt), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
 
                             // Copy to Clipboard Button
                             OutlinedButton(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cm.setPrimaryClip(ClipData.newPlainText("QuickSetTiles Log", logContent))
-                                    Toast.makeText(context, "Copied log.txt to clipboard", Toast.LENGTH_SHORT).show()
+                                    cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.settings_quicksettiles_log), logContent))
+                                    Toast.makeText(context, context.getString(R.string.settings_copied_log_txt_to_clipboard), Toast.LENGTH_SHORT).show()
                                 }
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1059,8 +1063,8 @@ fun SettingsScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("Clear Log File?") },
-            text = { Text("Are you sure you want to erase all entries from log.txt? This action cannot be undone.") },
+            title = { Text(stringResource(R.string.settings_clear_log_file)) },
+            text = { Text(stringResource(R.string.settings_are_you_sure_you_want_to_erase_all_entries_from_log)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1069,16 +1073,16 @@ fun SettingsScreen(
                             LogManager.clearLogs()
                             logStats = LogManager.getStats()
                             logContent = LogManager.readLogs(300)
-                            Toast.makeText(context, "Log file cleared", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.settings_log_file_cleared), Toast.LENGTH_SHORT).show()
                         }
                     }
                 ) {
-                    Text("Clear", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.activity_picker_clear), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.main_cancel))
                 }
             }
         )
@@ -1138,7 +1142,7 @@ fun AboutSection(context: Context) {
             if (appIconBitmap != null) {
                 Image(
                     bitmap = appIconBitmap.asImageBitmap(),
-                    contentDescription = "App Icon",
+                    contentDescription = stringResource(R.string.settings_app_icon),
                     modifier = Modifier
                         .size(68.dp)
                         .clip(RoundedCornerShape(18.dp))
@@ -1153,7 +1157,7 @@ fun AboutSection(context: Context) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.DashboardCustomize,
-                        contentDescription = "App Icon",
+                        contentDescription = stringResource(R.string.settings_app_icon),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(36.dp)
                     )
@@ -1170,7 +1174,7 @@ fun AboutSection(context: Context) {
 
             // Tagline
             Text(
-                text = "This app is made entirely with Google Antigravity",
+                text = stringResource(R.string.settings_this_app_is_made_entirely_with_google_antigravity),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -1182,7 +1186,7 @@ fun AboutSection(context: Context) {
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.8f)
             ) {
                 Text(
-                    text = "Version ${BuildConfig.VERSION_NAME}",
+                    text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1194,7 +1198,7 @@ fun AboutSection(context: Context) {
 
     // 2. Section: Made by
     Text(
-        text = "Made by",
+        text = stringResource(R.string.settings_made_by),
         fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1240,7 +1244,7 @@ fun AboutSection(context: Context) {
                 }
                 Icon(
                     imageVector = Icons.Default.OpenInNew,
-                    contentDescription = "Open in browser",
+                    contentDescription = stringResource(R.string.settings_open_in_browser),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
@@ -1268,7 +1272,7 @@ fun AboutSection(context: Context) {
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Source code",
+                        text = stringResource(R.string.settings_source_code),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -1281,7 +1285,7 @@ fun AboutSection(context: Context) {
                 }
                 Icon(
                     imageVector = Icons.Default.OpenInNew,
-                    contentDescription = "Open in browser",
+                    contentDescription = stringResource(R.string.settings_open_in_browser),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
@@ -1291,7 +1295,7 @@ fun AboutSection(context: Context) {
 
     // Support Section
     Text(
-        text = "Support",
+        text = stringResource(R.string.settings_support),
         fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1328,7 +1332,7 @@ fun AboutSection(context: Context) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Buy me a coffee",
+                    text = stringResource(R.string.settings_buy_me_a_coffee),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1341,7 +1345,7 @@ fun AboutSection(context: Context) {
             }
             Icon(
                 imageVector = Icons.Default.OpenInNew,
-                contentDescription = "Support on Buy Me A Coffee",
+                contentDescription = stringResource(R.string.settings_support_on_buy_me_a_coffee),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
@@ -1350,7 +1354,7 @@ fun AboutSection(context: Context) {
 
     // 3. Section: License
     Text(
-        text = "License",
+        text = stringResource(R.string.settings_license),
         fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1388,7 +1392,7 @@ fun AboutSection(context: Context) {
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
                 ) {
                     Text(
-                        text = "Open source",
+                        text = stringResource(R.string.settings_open_source),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -1398,7 +1402,7 @@ fun AboutSection(context: Context) {
             }
 
             Text(
-                text = "Free and open-source copyleft software. Permissions are conditioned on making available complete source code of licensed works and modifications under GNU GPL v3.",
+                text = stringResource(R.string.settings_free_and_open_source_copyleft_software_permissions_a),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 16.sp
@@ -1416,7 +1420,7 @@ fun AboutSection(context: Context) {
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Read the full license",
+                    text = stringResource(R.string.settings_read_the_full_license),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
@@ -1433,7 +1437,7 @@ fun AboutSection(context: Context) {
 
     // 4. Section: Credits
     Text(
-        text = "Credits",
+        text = stringResource(R.string.settings_credits),
         fontSize = 14.sp,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1447,16 +1451,16 @@ fun AboutSection(context: Context) {
     ) {
         val creditsList = remember {
             listOf(
-                Triple("Activity Launcher Shizuku Plugin", "GPL 3.0", "Inspiration for launching private activities via Shizuku" to "https://github.com/ActivityLauncher/ActivityLauncherShizukuPlugin"),
-                Triple("Shizuku", "Apache 2.0", "Elevated permissions interface (ADB shell / Root) for rootless execution" to "https://github.com/RikkaApps/Shizuku"),
-                Triple("AndroidSVG", "Apache 2.0", "Vector parsing & rendering engine rasterizing 57,000+ preset icons" to "https://github.com/BigBadaboom/androidsvg"),
-                Triple("Coil", "Apache 2.0", "Fast, lightweight Kotlin coroutine-first image loading library" to "https://github.com/coil-kt/coil"),
-                Triple("ProGuard", "GPL 2.0", "Optimizer, shrinker, and obfuscator minifying release APK builds" to "https://github.com/Guardsquare/proguard"),
-                Triple("Material Symbols", "Apache 2.0", "57,000+ Material vector glyph dataset across Outlined, Rounded & Sharp" to "https://icon-sets.iconify.design/material-symbols/"),
-                Triple("Google Material Design Icons", "Apache 2.0", "Official baseline Material Design vector icon specification" to "https://github.com/google/material-design-icons"),
-                Triple("Kotlin & Coroutines", "Apache 2.0", "Programming language, Jetpack Compose compiler, and asynchronous I/O" to "https://github.com/JetBrains/kotlin"),
-                Triple("Gradle", "Apache 2.0", "Build automation system and wrapper powering CI and APK assembly" to "https://github.com/gradle/gradle"),
-                Triple("Pillow (PIL)", "HPND", "Python imaging library used for CI adaptive launcher icon synthesis" to "https://github.com/python-pillow/Pillow")
+                Triple(context.getString(R.string.settings_activity_launcher_shizuku_plugin), "GPL 3.0", context.getString(R.string.settings_inspiration_for_launching_private_activities_via_shi) to "https://github.com/ActivityLauncher/ActivityLauncherShizukuPlugin"),
+                Triple("Shizuku", "Apache 2.0", context.getString(R.string.settings_elevated_permissions_interface_adb_shell_root_for_ro) to "https://github.com/RikkaApps/Shizuku"),
+                Triple("AndroidSVG", "Apache 2.0", context.getString(R.string.settings_vector_parsing_rendering_engine_rasterizing_57_000_p) to "https://github.com/BigBadaboom/androidsvg"),
+                Triple("Coil", "Apache 2.0", context.getString(R.string.settings_fast_lightweight_kotlin_coroutine_first_image_loadin) to "https://github.com/coil-kt/coil"),
+                Triple("ProGuard", "GPL 2.0", context.getString(R.string.settings_optimizer_shrinker_and_obfuscator_minifying_release) to "https://github.com/Guardsquare/proguard"),
+                Triple("Material Symbols", "Apache 2.0", context.getString(R.string.settings_57_000_material_vector_glyph_dataset_across_outlined) to "https://icon-sets.iconify.design/material-symbols/"),
+                Triple(context.getString(R.string.settings_google_material_design_icons), "Apache 2.0", context.getString(R.string.settings_official_baseline_material_design_vector_icon_specif) to "https://github.com/google/material-design-icons"),
+                Triple(context.getString(R.string.settings_kotlin_coroutines), "Apache 2.0", context.getString(R.string.settings_programming_language_jetpack_compose_compiler_and_as) to "https://github.com/JetBrains/kotlin"),
+                Triple("Gradle", "Apache 2.0", context.getString(R.string.settings_build_automation_system_and_wrapper_powering_ci_and) to "https://github.com/gradle/gradle"),
+                Triple("Pillow (PIL)", "HPND", context.getString(R.string.settings_python_imaging_library_used_for_ci_adaptive_launcher) to "https://github.com/python-pillow/Pillow")
             )
         }
 
@@ -1508,7 +1512,7 @@ fun AboutSection(context: Context) {
                     }
                     Icon(
                         imageVector = Icons.Default.OpenInNew,
-                        contentDescription = "Open $name",
+                        contentDescription = stringResource(R.string.settings_open, name),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )

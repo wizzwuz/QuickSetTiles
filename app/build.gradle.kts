@@ -19,7 +19,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        resourceConfigurations += setOf("en")
+        resourceConfigurations += setOf("en", "zh")
     }
 
     androidResources {

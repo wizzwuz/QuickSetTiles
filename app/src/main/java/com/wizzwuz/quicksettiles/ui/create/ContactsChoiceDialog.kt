@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -50,7 +54,7 @@ fun ContactsChoiceDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Contacts",
+                        text = stringResource(R.string.model_contacts),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
@@ -58,7 +62,7 @@ fun ContactsChoiceDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.app_picker_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -67,12 +71,12 @@ fun ContactsChoiceDialog(
                 HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
 
                 Text(
-                    text = "Select contact action:",
+                    text = stringResource(R.string.contacts_select_contact_action),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                // Top Option: "Phone Dial"
+                // Top Option: stringResource(R.string.contacts_phone_dial)
                 Button(
                     onClick = {
                         onDismiss()
@@ -94,14 +98,14 @@ fun ContactsChoiceDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Phone Dial",
+                            text = stringResource(R.string.contacts_phone_dial),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
 
-                // Bottom Option: "Message"
+                // Bottom Option: stringResource(R.string.contacts_message)
                 Button(
                     onClick = {
                         onDismiss()
@@ -123,7 +127,7 @@ fun ContactsChoiceDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Message",
+                            text = stringResource(R.string.contacts_message),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold
                         )

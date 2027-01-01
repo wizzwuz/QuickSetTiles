@@ -1,5 +1,7 @@
 package com.wizzwuz.quicksettiles.ui.split
 
+import com.wizzwuz.quicksettiles.R
+
 import android.app.Activity
 import android.app.ActivityOptions
 import android.content.ComponentName
@@ -54,7 +56,7 @@ class LaunchSplitActivity : Activity() {
                 topTarget = parts[0].trim()
                 bottomTarget = parts[1].trim()
             } else {
-                Toast.makeText(this, "QuickSetTiles: Invalid split apps configuration", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.split_launch_quicksettiles_invalid_split_apps_configuration), Toast.LENGTH_SHORT).show()
                 finishAndRemoveTask()
                 return
             }
@@ -67,7 +69,7 @@ class LaunchSplitActivity : Activity() {
         val intent2 = createTargetIntent(bottomTarget)
 
         if (intent1 == null || intent2 == null) {
-            Toast.makeText(this, "QuickSetTiles: Could not resolve apps for split screen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.split_launch_quicksettiles_could_not_resolve_apps_for_split_scree), Toast.LENGTH_SHORT).show()
             finishAndRemoveTask()
             return
         }

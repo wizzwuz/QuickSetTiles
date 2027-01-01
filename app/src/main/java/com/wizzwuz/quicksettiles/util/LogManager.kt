@@ -1,6 +1,9 @@
 package com.wizzwuz.quicksettiles.util
 
+import com.wizzwuz.quicksettiles.R
+
 import android.content.Context
+import androidx.annotation.StringRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +29,9 @@ object LogManager {
 
     private const val LOG_FILE_NAME = "log.txt"
     private var appContext: Context? = null
+
+    private fun localizedString(@StringRes resId: Int, vararg formatArgs: Any?): String =
+        appContext?.getString(resId, *formatArgs) ?: ""
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
 
     private val _updateFlow = MutableStateFlow(0L)
@@ -68,7 +74,7 @@ object LogManager {
             if (preview.isNotBlank()) {
                 append("Output:\n    | $preview")
             } else {
-                append("Output: <empty>")
+                append(localizedString(R.string.log_output_empty))
             }
         }
         writeEntry(level, "ShellExecution", body, null)
@@ -95,7 +101,7 @@ object LogManager {
     }
 
     suspend fun readLogs(maxLines: Int = 300): String = withContext(Dispatchers.IO) {
-        val file = getFile() ?: return@withContext "Log file not initialized."
+        val file = getFile() ?: return@withContext localizedString(R.string.log_log_file_not_initialized)
         if (!file.exists() || file.length() == 0L) {
             return@withContext "No errors or logs recorded yet.\nLogs are automatically saved here when commands or actions run."
         }
@@ -107,7 +113,7 @@ object LogManager {
                 lines.takeLast(maxLines).joinToString("\n")
             }
         } catch (e: Throwable) {
-            "Failed to read log.txt: ${e.message}"
+            localizedString(R.string.log_failed_to_read_log_txt, e.message ?: "")
         }
     }
 

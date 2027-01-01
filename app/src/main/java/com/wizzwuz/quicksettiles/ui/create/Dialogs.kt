@@ -1,5 +1,11 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.pluralStringResource
+
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
@@ -78,21 +84,21 @@ fun WebsiteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text("Add Website Tile") },
+        title = { Text(stringResource(R.string.dialog_add_website_tile)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Website Name") },
-                    placeholder = { Text("e.g. GitHub") },
+                    label = { Text(stringResource(R.string.dialog_website_name)) },
+                    placeholder = { Text(stringResource(R.string.dialog_e_g_github)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("Website URL") },
+                    label = { Text(stringResource(R.string.dialog_website_url)) },
                     placeholder = { Text("https://example.com") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -109,11 +115,11 @@ fun WebsiteDialog(
                 },
                 enabled = url.isNotBlank() && url != "https://"
             ) {
-                Text("Select")
+                Text(stringResource(R.string.dialog_select))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) }
         }
     )
 }
@@ -223,13 +229,13 @@ fun ShortcutDialog(
                 ) {
                     Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
                         Text(
-                            text = "App Shortcuts",
+                            text = stringResource(R.string.dialog_app_shortcuts),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         if (!isLoading) {
                             Text(
-                                text = "${filteredApps.size} apps with shortcuts",
+                                text = stringResource(R.string.dialog_apps_with_shortcuts, filteredApps.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -238,7 +244,7 @@ fun ShortcutDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = androidx.compose.material.icons.Icons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.app_picker_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -250,11 +256,11 @@ fun ShortcutDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search apps & shortcuts...", fontSize = 14.sp) },
+                    placeholder = { Text(stringResource(R.string.dialog_search_apps_shortcuts), fontSize = 14.sp) },
                     leadingIcon = {
                         Icon(
                             imageVector = androidx.compose.material.icons.Icons.Filled.Search,
-                            contentDescription = "Search",
+                            contentDescription = stringResource(R.string.activity_picker_search),
                             modifier = androidx.compose.ui.Modifier.size(20.dp)
                         )
                     },
@@ -263,7 +269,7 @@ fun ShortcutDialog(
                             IconButton(onClick = { searchQuery = "" }) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Filled.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(R.string.activity_picker_clear),
                                     modifier = androidx.compose.ui.Modifier.size(18.dp)
                                 )
                             }
@@ -286,7 +292,7 @@ fun ShortcutDialog(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CircularProgressIndicator()
                                 Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
-                                Text("Loading app shortcuts...", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.dialog_loading_app_shortcuts), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -296,7 +302,7 @@ fun ShortcutDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No apps with shortcuts found on this device.",
+                                stringResource(R.string.dialog_no_apps_with_shortcuts_found_on_this_device),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = androidx.compose.ui.Modifier.padding(24.dp)
@@ -309,7 +315,7 @@ fun ShortcutDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No results for \"$searchQuery\"",
+                                stringResource(R.string.dialog_no_results_for, searchQuery),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = androidx.compose.ui.Modifier.padding(24.dp)
@@ -371,7 +377,7 @@ fun ShortcutDialog(
                                                 maxLines = 1
                                             )
                                             Text(
-                                                text = "${app.shortcuts.size} shortcut${if (app.shortcuts.size != 1) "s" else ""}",
+                                                text = pluralStringResource(R.plurals.dialog_shortcut_count, app.shortcuts.size, app.shortcuts.size),
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -383,7 +389,7 @@ fun ShortcutDialog(
                                                 androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp
                                             else
                                                 androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown,
-                                            contentDescription = if (isExpanded) "Collapse" else "Expand",
+                                            contentDescription = if (isExpanded) stringResource(R.string.activity_picker_collapse) else stringResource(R.string.activity_picker_expand),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -484,7 +490,7 @@ fun ShortcutDialog(
 
                                                     Icon(
                                                         imageVector = androidx.compose.material.icons.Icons.Filled.ChevronRight,
-                                                        contentDescription = "Select",
+                                                        contentDescription = stringResource(R.string.dialog_select),
                                                         modifier = androidx.compose.ui.Modifier.size(18.dp),
                                                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                                                     )
@@ -516,44 +522,44 @@ fun IntentDialog(
     var targetPackage by remember { mutableStateOf(initialPackage) }
 
     val popularActions = listOf(
-        "Settings" to "android.settings.SETTINGS",
-        "Wi-Fi" to "android.settings.WIFI_SETTINGS",
-        "Bluetooth" to "android.settings.BLUETOOTH_SETTINGS",
-        "Developer" to "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
-        "Display" to "android.settings.DISPLAY_SETTINGS"
+        stringResource(R.string.main_settings) to "android.settings.SETTINGS",
+        stringResource(R.string.common_wi_fi) to "android.settings.WIFI_SETTINGS",
+        stringResource(R.string.dialog_bluetooth) to "android.settings.BLUETOOTH_SETTINGS",
+        stringResource(R.string.dialog_developer) to "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+        stringResource(R.string.dialog_display) to "android.settings.DISPLAY_SETTINGS"
     )
 
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text("Configure Intent Tile") },
+        title = { Text(stringResource(R.string.dialog_configure_intent_tile)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Tile Name") },
-                    placeholder = { Text("e.g. Wi-Fi Settings") },
+                    label = { Text(stringResource(R.string.tile_name)) },
+                    placeholder = { Text(stringResource(R.string.dialog_e_g_wi_fi_settings)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = action,
                     onValueChange = { action = it },
-                    label = { Text("Intent Action") },
+                    label = { Text(stringResource(R.string.dialog_intent_action)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = targetPackage,
                     onValueChange = { targetPackage = it },
-                    label = { Text("Target Package (Optional)") },
+                    label = { Text(stringResource(R.string.dialog_target_package_optional)) },
                     placeholder = { Text("e.g. com.android.settings") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Suggestions:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.dialog_suggestions), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -580,11 +586,11 @@ fun IntentDialog(
                 },
                 enabled = action.isNotBlank()
             ) {
-                Text("Select")
+                Text(stringResource(R.string.dialog_select))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) }
         }
     )
 }
@@ -621,7 +627,7 @@ fun FullscreenScriptEditorDialog(
                         Column {
                             Text(title, maxLines = 1, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             Text(
-                                "Fullscreen Script Editor",
+                                stringResource(R.string.dialog_fullscreen_script_editor),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -629,7 +635,7 @@ fun FullscreenScriptEditorDialog(
                     },
                     navigationIcon = {
                         IconButton(onClick = { onDismissAndSave(script) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back & Save")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.dialog_back_save))
                         }
                     },
                     actions = {
@@ -640,7 +646,7 @@ fun FullscreenScriptEditorDialog(
                         ) {
                             Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Save", fontSize = 13.sp)
+                            Text(stringResource(R.string.create_tile_save), fontSize = 13.sp)
                         }
                     }
                 )
@@ -658,7 +664,7 @@ fun FullscreenScriptEditorDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.dialog_execution_mode), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     OutlinedButton(
                         onClick = {
                             if (script.isNotBlank() && !isTesting) {
@@ -687,11 +693,11 @@ fun FullscreenScriptEditorDialog(
                         if (isTesting) {
                             CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Running...", fontSize = 11.sp)
+                            Text(stringResource(R.string.dialog_running), fontSize = 11.sp)
                         } else {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Test Script", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.dialog_test_script), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -746,7 +752,7 @@ fun FullscreenScriptEditorDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
+                                    text = if (isSuccess) stringResource(R.string.dialog_exit_0_success) else stringResource(R.string.dialog_exit, result.exitCode),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
                                     color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
@@ -758,7 +764,7 @@ fun FullscreenScriptEditorDialog(
                                 )
                             }
                             Text(
-                                text = if (result.output.isNotBlank()) result.output else "(No output produced)",
+                                text = if (result.output.isNotBlank()) result.output else stringResource(R.string.dialog_no_output_produced),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -833,7 +839,7 @@ fun ShellCommandInputField(
                 modifier = Modifier.height(26.dp)
             ) {
                 Text(
-                    text = "<> Expand",
+                    text = stringResource(R.string.dialog_expand),
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp
                 )
@@ -897,11 +903,11 @@ fun ShellCommandInputField(
                 if (isTesting) {
                     CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Testing...", fontSize = 11.sp)
+                    Text(stringResource(R.string.dialog_testing), fontSize = 11.sp)
                 } else {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Test Command", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.dialog_test_command), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -937,7 +943,7 @@ fun ShellCommandInputField(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = if (isSuccess) "Exit 0 (Success)" else "Exit ${result.exitCode}",
+                                text = if (isSuccess) stringResource(R.string.dialog_exit_0_success) else stringResource(R.string.dialog_exit, result.exitCode),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp,
                                 color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
@@ -960,7 +966,7 @@ fun ShellCommandInputField(
                             .padding(6.dp)
                     ) {
                         Text(
-                            text = if (result.output.isNotBlank()) result.output else "(No stdout or stderr produced)",
+                            text = if (result.output.isNotBlank()) result.output else stringResource(R.string.dialog_no_stdout_or_stderr_produced),
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -1093,7 +1099,7 @@ fun MultipleShellDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Multiple Shells", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(stringResource(R.string.dialog_multiple_shells), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         if (onBackToSingleShell != null) {
                             OutlinedButton(
                                 onClick = onBackToSingleShell,
@@ -1101,9 +1107,9 @@ fun MultipleShellDialog(
                                 modifier = Modifier.height(28.dp),
                                 shape = RoundedCornerShape(6.dp)
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(14.dp))
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.activity_picker_back), modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Single shell", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.dialog_single_shell), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1119,7 +1125,7 @@ fun MultipleShellDialog(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // Horizontal list of shells with "+" button to the right of added shells
-                        Text("Shells (${steps.size})", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.dialog_shells, steps.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1142,7 +1148,7 @@ fun MultipleShellDialog(
                                         {
                                             Icon(
                                                 imageVector = Icons.Default.Close,
-                                                contentDescription = "Remove",
+                                                contentDescription = stringResource(R.string.dialog_remove),
                                                 modifier = Modifier
                                                     .size(14.dp)
                                                     .clickable {
@@ -1178,7 +1184,7 @@ fun MultipleShellDialog(
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
-                                        contentDescription = "Add Shell",
+                                        contentDescription = stringResource(R.string.dialog_add_shell),
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
@@ -1187,8 +1193,8 @@ fun MultipleShellDialog(
                         }
 
                         if (steps.isNotEmpty()) {
-                            // Visual State: Enabled, Disabled (NO "Both" button!)
-                            Text("Tile Appearance & State", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            // Visual State: Enabled, Disabled (NO stringResource(R.string.create_tile_both) button!)
+                            Text(stringResource(R.string.dialog_tile_appearance_state), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1200,7 +1206,7 @@ fun MultipleShellDialog(
                                         updated[safeIndex] = updated[safeIndex].copy(visualState = TileVisualState.ENABLED)
                                         steps = updated
                                     },
-                                    label = { Text("Enabled", fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                    label = { Text(stringResource(R.string.tile_service_enabled), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                     modifier = Modifier.weight(1f)
                                 )
                                 FilterChip(
@@ -1210,7 +1216,7 @@ fun MultipleShellDialog(
                                         updated[safeIndex] = updated[safeIndex].copy(visualState = TileVisualState.DISABLED)
                                         steps = updated
                                     },
-                                    label = { Text("Disabled", fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                                    label = { Text(stringResource(R.string.tile_service_disabled), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -1223,14 +1229,14 @@ fun MultipleShellDialog(
                                     updated[safeIndex] = updated[safeIndex].copy(name = newName)
                                     steps = updated
                                 },
-                                label = { Text("Tile Name") },
-                                placeholder = { Text("e.g. Shell ${safeIndex + 1}") },
+                                label = { Text(stringResource(R.string.tile_name)) },
+                                placeholder = { Text(stringResource(R.string.dialog_e_g_shell, safeIndex + 1)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
 
                             // Tile Icon for this shell
-                            Text("Tile Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.dialog_tile_icon), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             val stepBmp = remember(currentStep.iconConfig, isDark) {
                                 IconProcessor.processIconBitmap(context, currentStep.iconConfig, 40, isDarkTheme = isDark)
                             }
@@ -1249,11 +1255,11 @@ fun MultipleShellDialog(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Image(bitmap = stepBmp.asImageBitmap(), contentDescription = "Icon", modifier = Modifier.size(32.dp))
+                                        Image(bitmap = stepBmp.asImageBitmap(), contentDescription = stringResource(R.string.icon_category), modifier = Modifier.size(32.dp))
                                         Column {
-                                            Text(if (currentStep.visualState == TileVisualState.DISABLED) "Disabled Icon" else "Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(if (currentStep.visualState == TileVisualState.DISABLED) stringResource(R.string.dialog_disabled_icon) else stringResource(R.string.dialog_enabled_icon), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                if (currentStep.iconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${currentStep.iconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${currentStep.iconConfig.sourceData}",
+                                                if (currentStep.iconConfig.sourceType == IconSourceType.CUSTOM_FILE) stringResource(R.string.dialog_file, currentStep.iconConfig.sourceData.substringAfterLast('/')) else stringResource(R.string.dialog_preset, currentStep.iconConfig.sourceData),
                                                 fontSize = 10.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1270,14 +1276,14 @@ fun MultipleShellDialog(
                                         ) {
                                             Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(13.dp))
                                             Spacer(modifier = Modifier.width(3.dp))
-                                            Text(if (isCustomizeExpandedForStep) "Hide" else "Customize", fontSize = 11.sp)
+                                            Text(if (isCustomizeExpandedForStep) stringResource(R.string.create_tile_hide) else stringResource(R.string.create_tile_customize), fontSize = 11.sp)
                                         }
                                         OutlinedButton(
                                             onClick = { showPresetPickerForStep = true },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                             modifier = Modifier.height(30.dp)
                                         ) {
-                                            Text("Change", fontSize = 11.sp)
+                                            Text(stringResource(R.string.dialog_change), fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -1296,7 +1302,7 @@ fun MultipleShellDialog(
 
                             // Shell Execution Mode
                             val currentMode = try { ShellMode.valueOf(currentStep.executionMode) } catch (e: Exception) { ShellMode.AUTO }
-                            Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.dialog_execution_mode), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1323,7 +1329,7 @@ fun MultipleShellDialog(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "✓ Root access: Granted",
+                                        text = stringResource(R.string.dialog_root_access_granted),
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(8.dp)
@@ -1344,9 +1350,9 @@ fun MultipleShellDialog(
                                     Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(
                                             text = when (shizukuStatus) {
-                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.AUTHORIZED -> "✓ Shizuku: Connected & Authorized"
-                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.PERMISSION_REQUIRED -> "⚠ Shizuku: Permission Required"
-                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.NOT_RUNNING -> "ℹ Shizuku: Not Running (Will use Root or sh)"
+                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.AUTHORIZED -> stringResource(R.string.dialog_shizuku_connected_authorized)
+                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.PERMISSION_REQUIRED -> stringResource(R.string.dialog_shizuku_permission_required)
+                                                com.wizzwuz.quicksettiles.util.ShizukuStatus.NOT_RUNNING -> stringResource(R.string.dialog_shizuku_not_running_will_use_root_or_sh)
                                             },
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 11.sp
@@ -1357,7 +1363,7 @@ fun MultipleShellDialog(
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                                 modifier = Modifier.height(28.dp)
                                             ) {
-                                                Text("Grant Shizuku Permission", fontSize = 10.sp)
+                                                Text(stringResource(R.string.dialog_grant_shizuku_permission), fontSize = 10.sp)
                                             }
                                         }
                                     }
@@ -1366,7 +1372,7 @@ fun MultipleShellDialog(
 
                             // Shell Command for this step
                             ShellCommandInputField(
-                                label = if (currentStep.visualState == TileVisualState.DISABLED) "Shell Command (Disabled state)" else "Shell Command (Enabled state)",
+                                label = if (currentStep.visualState == TileVisualState.DISABLED) stringResource(R.string.dialog_shell_command_disabled_state) else stringResource(R.string.dialog_shell_command_enabled_state),
                                 command = currentStep.command,
                                 onCommandChange = { newCmd ->
                                     val updated = steps.toMutableList()
@@ -1396,9 +1402,9 @@ fun MultipleShellDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Collapse panel", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.dialog_collapse_panel), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                         Text(
-                                            "Collapse notification shade / tray after executing this shell",
+                                            stringResource(R.string.dialog_collapse_notification_shade_tray_after_executing_thi),
                                             fontSize = 11.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -1428,7 +1434,7 @@ fun MultipleShellDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Advance option", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.dialog_advance_option), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Icon(
                                         imageVector = if (advanceExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                                         contentDescription = null
@@ -1444,9 +1450,9 @@ fun MultipleShellDialog(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text("Pop-up message", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(stringResource(R.string.dialog_pop_up_message), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                "Output echo commands as pop-up messages. If or else outputs multiple messages separately.",
+                                                stringResource(R.string.dialog_output_echo_commands_as_pop_up_messages_if_or_else_o),
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -1469,7 +1475,7 @@ fun MultipleShellDialog(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) }
                         Spacer(modifier = Modifier.width(8.dp))
                         val canSave = steps.isNotEmpty() && steps.any { it.command.isNotBlank() }
                         Button(
@@ -1480,7 +1486,7 @@ fun MultipleShellDialog(
                             },
                             enabled = canSave
                         ) {
-                            Text("Select")
+                            Text(stringResource(R.string.dialog_select))
                         }
                     }
                 }
@@ -1550,7 +1556,7 @@ fun ShellDialog(
             onConfirm = { steps, popups ->
                 showMultipleShellDialog = false
                 val firstStep = steps.firstOrNull()
-                val primaryName = firstStep?.name?.ifBlank { "Multiple Shell" } ?: "Multiple Shell"
+                val primaryName = firstStep?.name?.ifBlank { context.getString(R.string.dialog_multiple_shell) } ?: context.getString(R.string.dialog_multiple_shell)
                 val primaryCmd = firstStep?.command ?: ""
                 val primaryIcon = firstStep?.iconConfig
                 val primaryVisual = firstStep?.visualState ?: TileVisualState.ENABLED
@@ -1675,7 +1681,7 @@ fun ShellDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Configure Shell Tile",
+                            text = stringResource(R.string.create_tile_configure_shell_tile),
                             modifier = Modifier.weight(1f),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold
@@ -1692,7 +1698,7 @@ fun ShellDialog(
                             modifier = Modifier.height(28.dp),
                             shape = RoundedCornerShape(6.dp)
                         ) {
-                            Text("Multiple shell", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.dialog_multiple_shell_2), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -1707,7 +1713,7 @@ fun ShellDialog(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                 // Visual State: Enabled, Disabled, Toggle (Both)
-                Text("Tile Appearance & State", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.dialog_tile_appearance_state), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1715,19 +1721,19 @@ fun ShellDialog(
                     FilterChip(
                         selected = visualState == TileVisualState.ENABLED,
                         onClick = { visualState = TileVisualState.ENABLED },
-                        label = { Text("Enabled", fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                        label = { Text(stringResource(R.string.tile_service_enabled), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = visualState == TileVisualState.DISABLED,
                         onClick = { visualState = TileVisualState.DISABLED },
-                        label = { Text("Disabled", fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                        label = { Text(stringResource(R.string.tile_service_disabled), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = visualState == TileVisualState.TOGGLE,
                         onClick = { visualState = TileVisualState.TOGGLE },
-                        label = { Text("Both", fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+                        label = { Text(stringResource(R.string.create_tile_both), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1737,16 +1743,16 @@ fun ShellDialog(
                     OutlinedTextField(
                         value = onTileName,
                         onValueChange = { onTileName = it },
-                        label = { Text("Tile Name (when Enabled / ON)") },
-                        placeholder = { Text("e.g. WiFi On") },
+                        label = { Text(stringResource(R.string.dialog_tile_name_when_enabled_on)) },
+                        placeholder = { Text(stringResource(R.string.dialog_e_g_wifi_on)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = offTileName,
                         onValueChange = { offTileName = it },
-                        label = { Text("Tile Name (when Disabled / OFF)") },
-                        placeholder = { Text("e.g. WiFi Off") },
+                        label = { Text(stringResource(R.string.dialog_tile_name_when_disabled_off)) },
+                        placeholder = { Text(stringResource(R.string.dialog_e_g_wifi_off)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1754,8 +1760,8 @@ fun ShellDialog(
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Tile Name") },
-                        placeholder = { Text("e.g. Restart SystemUI") },
+                        label = { Text(stringResource(R.string.tile_name)) },
+                        placeholder = { Text(stringResource(R.string.dialog_e_g_restart_systemui)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1763,7 +1769,7 @@ fun ShellDialog(
 
                 // Tile Icon(s) based on visual state
                 val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                Text("Tile Icon(s)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.dialog_tile_icon_s), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 if (visualState == TileVisualState.TOGGLE) {
                     // Enabled Icon row
                     val onBmp = remember(onIconConfig, isDark) { IconProcessor.processIconBitmap(context, onIconConfig, 40, isDarkTheme = isDark) }
@@ -1782,11 +1788,11 @@ fun ShellDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Image(bitmap = onBmp.asImageBitmap(), contentDescription = "Enabled Icon", modifier = Modifier.size(32.dp))
+                                Image(bitmap = onBmp.asImageBitmap(), contentDescription = stringResource(R.string.dialog_enabled_icon), modifier = Modifier.size(32.dp))
                                 Column {
-                                    Text("Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.dialog_enabled_icon), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        if (onIconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${onIconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${onIconConfig.sourceData}",
+                                        if (onIconConfig.sourceType == IconSourceType.CUSTOM_FILE) stringResource(R.string.dialog_file_2, onIconConfig.sourceData.substringAfterLast('/')) else stringResource(R.string.dialog_preset_2, onIconConfig.sourceData),
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1803,14 +1809,14 @@ fun ShellDialog(
                                 ) {
                                     Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(13.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text(if (isCustomizeExpandedForOn) "Hide" else "Customize", fontSize = 11.sp)
+                                    Text(if (isCustomizeExpandedForOn) stringResource(R.string.create_tile_hide) else stringResource(R.string.create_tile_customize), fontSize = 11.sp)
                                 }
                                 OutlinedButton(
                                     onClick = { showPresetPickerForOn = true },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                     modifier = Modifier.height(30.dp)
                                 ) {
-                                    Text("Change", fontSize = 11.sp)
+                                    Text(stringResource(R.string.dialog_change), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -1840,11 +1846,11 @@ fun ShellDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Image(bitmap = offBmp.asImageBitmap(), contentDescription = "Disabled Icon", modifier = Modifier.size(32.dp))
+                                Image(bitmap = offBmp.asImageBitmap(), contentDescription = stringResource(R.string.dialog_disabled_icon), modifier = Modifier.size(32.dp))
                                 Column {
-                                    Text("Disabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.dialog_disabled_icon), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        if (offIconConfig.sourceType == IconSourceType.CUSTOM_FILE) "File: ${offIconConfig.sourceData.substringAfterLast('/')}" else "Preset: ${offIconConfig.sourceData}",
+                                        if (offIconConfig.sourceType == IconSourceType.CUSTOM_FILE) stringResource(R.string.dialog_file_3, offIconConfig.sourceData.substringAfterLast('/')) else stringResource(R.string.dialog_preset_3, offIconConfig.sourceData),
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1861,14 +1867,14 @@ fun ShellDialog(
                                 ) {
                                     Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(13.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text(if (isCustomizeExpandedForOff) "Hide" else "Customize", fontSize = 11.sp)
+                                    Text(if (isCustomizeExpandedForOff) stringResource(R.string.create_tile_hide) else stringResource(R.string.create_tile_customize), fontSize = 11.sp)
                                 }
                                 OutlinedButton(
                                     onClick = { showPresetPickerForOff = true },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                     modifier = Modifier.height(30.dp)
                                 ) {
-                                    Text("Change", fontSize = 11.sp)
+                                    Text(stringResource(R.string.dialog_change), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -1901,11 +1907,11 @@ fun ShellDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Image(bitmap = bmp.asImageBitmap(), contentDescription = "Tile Icon", modifier = Modifier.size(32.dp))
+                                Image(bitmap = bmp.asImageBitmap(), contentDescription = stringResource(R.string.dialog_tile_icon), modifier = Modifier.size(32.dp))
                                 Column {
-                                    Text(if (visualState == TileVisualState.DISABLED) "Disabled Icon" else "Enabled Icon", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(if (visualState == TileVisualState.DISABLED) stringResource(R.string.dialog_disabled_icon) else stringResource(R.string.dialog_enabled_icon), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        if (currentCfg.sourceType == IconSourceType.CUSTOM_FILE) "File: ${currentCfg.sourceData.substringAfterLast('/')}" else "Preset: ${currentCfg.sourceData}",
+                                        if (currentCfg.sourceType == IconSourceType.CUSTOM_FILE) stringResource(R.string.dialog_file_4, currentCfg.sourceData.substringAfterLast('/')) else stringResource(R.string.dialog_preset_4, currentCfg.sourceData),
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1928,7 +1934,7 @@ fun ShellDialog(
                                 ) {
                                     Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(13.dp))
                                     Spacer(modifier = Modifier.width(3.dp))
-                                    Text(if (isExpanded) "Hide" else "Customize", fontSize = 11.sp)
+                                    Text(if (isExpanded) stringResource(R.string.create_tile_hide) else stringResource(R.string.create_tile_customize), fontSize = 11.sp)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -1937,7 +1943,7 @@ fun ShellDialog(
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                     modifier = Modifier.height(30.dp)
                                 ) {
-                                    Text("Change", fontSize = 11.sp)
+                                    Text(stringResource(R.string.dialog_change), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -1954,7 +1960,7 @@ fun ShellDialog(
                 }
 
                 // Shell Mode Selection
-                Text("Execution Mode", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.dialog_execution_mode), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1977,7 +1983,7 @@ fun ShellDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "✓ Root access: Granted",
+                            text = stringResource(R.string.dialog_root_access_granted),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(8.dp)
@@ -2000,9 +2006,9 @@ fun ShellDialog(
                         Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = when (shizukuStatus) {
-                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.AUTHORIZED -> "✓ Shizuku: Connected & Authorized"
-                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.PERMISSION_REQUIRED -> "⚠ Shizuku: Permission Required"
-                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.NOT_RUNNING -> "ℹ Shizuku: Not Running (Will use Root or sh)"
+                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.AUTHORIZED -> stringResource(R.string.dialog_shizuku_connected_authorized)
+                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.PERMISSION_REQUIRED -> stringResource(R.string.dialog_shizuku_permission_required)
+                                    com.wizzwuz.quicksettiles.util.ShizukuStatus.NOT_RUNNING -> stringResource(R.string.dialog_shizuku_not_running_will_use_root_or_sh)
                                 },
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 11.sp
@@ -2013,7 +2019,7 @@ fun ShellDialog(
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                     modifier = Modifier.height(28.dp)
                                 ) {
-                                    Text("Grant Shizuku Permission", fontSize = 10.sp)
+                                    Text(stringResource(R.string.dialog_grant_shizuku_permission), fontSize = 10.sp)
                                 }
                             }
                         }
@@ -2023,14 +2029,14 @@ fun ShellDialog(
                 // Commands based on visual state
                 if (visualState == TileVisualState.TOGGLE) {
                     ShellCommandInputField(
-                        label = "Enabled Command (turning ON)",
+                        label = stringResource(R.string.dialog_enabled_command_turning_on),
                         command = onCommand,
                         onCommandChange = { onCommand = it },
                         selectedMode = selectedMode,
                         placeholder = "e.g. svc wifi enable"
                     )
                     ShellCommandInputField(
-                        label = "Disabled Command (turning OFF)",
+                        label = stringResource(R.string.dialog_disabled_command_turning_off),
                         command = offCommand,
                         onCommandChange = { offCommand = it },
                         selectedMode = selectedMode,
@@ -2038,7 +2044,7 @@ fun ShellDialog(
                     )
                 } else if (visualState == TileVisualState.ENABLED) {
                     ShellCommandInputField(
-                        label = "Shell Command (Enabled state)",
+                        label = stringResource(R.string.dialog_shell_command_enabled_state),
                         command = onCommand,
                         onCommandChange = { onCommand = it },
                         selectedMode = selectedMode,
@@ -2046,7 +2052,7 @@ fun ShellDialog(
                     )
                 } else {
                     ShellCommandInputField(
-                        label = "Shell Command (Disabled state)",
+                        label = stringResource(R.string.dialog_shell_command_disabled_state),
                         command = offCommand,
                         onCommandChange = { offCommand = it },
                         selectedMode = selectedMode,
@@ -2067,7 +2073,7 @@ fun ShellDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Advance option", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.dialog_advance_option), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Icon(
                                 imageVector = if (advanceExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                                 contentDescription = null
@@ -2083,9 +2089,9 @@ fun ShellDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Pop-up message", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.dialog_pop_up_message), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "Output echo commands as pop-up messages. If or else outputs multiple messages separately.",
+                                        stringResource(R.string.dialog_output_echo_commands_as_pop_up_messages_if_or_else_o),
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2108,7 +2114,7 @@ fun ShellDialog(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) }
                         Spacer(modifier = Modifier.width(8.dp))
                         val canSave = when (visualState) {
                             TileVisualState.TOGGLE -> onCommand.isNotBlank() || offCommand.isNotBlank()
@@ -2119,9 +2125,9 @@ fun ShellDialog(
                             onClick = {
                                 if (canSave) {
                                     val finalPrimaryName = if (visualState == TileVisualState.TOGGLE) {
-                                        onTileName.ifBlank { offTileName.ifBlank { "Shell Toggle Tile" } }
+                                        onTileName.ifBlank { offTileName.ifBlank { context.getString(R.string.dialog_shell_toggle_tile) } }
                                     } else {
-                                        name.ifBlank { "Shell Command" }
+                                        name.ifBlank { context.getString(R.string.dialog_shell_command) }
                                     }
                                     val effectiveCmd = when (visualState) {
                                         TileVisualState.TOGGLE -> onCommand.ifBlank { offCommand }
@@ -2145,7 +2151,7 @@ fun ShellDialog(
                             },
                             enabled = canSave
                         ) {
-                            Text("Select")
+                            Text(stringResource(R.string.dialog_select))
                         }
                     }
                 }
@@ -2237,12 +2243,12 @@ fun IconPresetsDialog(
                     ) {
                         Column {
                             Text(
-                                text = "Choose Preset Icon",
+                                text = stringResource(R.string.dialog_choose_preset_icon),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "${filteredPresets.size} icons available",
+                                text = stringResource(R.string.dialog_icons_available, filteredPresets.size),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2254,7 +2260,7 @@ fun IconPresetsDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Search,
-                                    contentDescription = "Search icons",
+                                    contentDescription = stringResource(R.string.dialog_search_icons),
                                     tint = if (isSearchVisible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -2264,7 +2270,7 @@ fun IconPresetsDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Close"
+                                    contentDescription = stringResource(R.string.app_picker_close)
                                 )
                             }
                         }
@@ -2275,7 +2281,7 @@ fun IconPresetsDialog(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search by name (e.g. wifi, battery, volume)...", fontSize = 12.sp) },
+                            placeholder = { Text(stringResource(R.string.dialog_search_by_name_e_g_wifi_battery_volume), fontSize = 12.sp) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Default.Search,
@@ -2288,7 +2294,7 @@ fun IconPresetsDialog(
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
                                             imageVector = Icons.Default.Close,
-                                            contentDescription = "Clear",
+                                            contentDescription = stringResource(R.string.activity_picker_clear),
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -2381,7 +2387,7 @@ fun IconPresetsDialog(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Pick File", fontSize = 11.sp)
+                                    Text(stringResource(R.string.create_tile_pick_file), fontSize = 11.sp)
                                 }
                             }
                             if (onSelectAppIcon != null) {
@@ -2396,7 +2402,7 @@ fun IconPresetsDialog(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("From Apps", fontSize = 11.sp)
+                                    Text(stringResource(R.string.dialog_from_apps), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -2404,7 +2410,7 @@ fun IconPresetsDialog(
                             onClick = onDismiss,
                             modifier = Modifier.height(32.dp)
                         ) {
-                            Text("Close")
+                            Text(stringResource(R.string.app_picker_close))
                         }
                     }
                 }
@@ -2429,20 +2435,20 @@ fun IconCustomizationControls(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Icon Customization Controls", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+        Text(stringResource(R.string.create_tile_icon_customization_controls), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
 
         // Outline Style Selector
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Outline Style", fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.create_tile_outline_style), fontSize = 11.sp, fontWeight = FontWeight.Medium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
-                    "OUTLINE" to "Outline",
-                    "GLOW" to "Glow",
-                    "FROSTED" to "Frosted",
-                    "SOLID" to "Solid"
+                    "OUTLINE" to stringResource(R.string.create_tile_outline),
+                    "GLOW" to stringResource(R.string.create_tile_glow),
+                    "FROSTED" to stringResource(R.string.create_tile_frosted),
+                    "SOLID" to stringResource(R.string.create_tile_solid)
                 ).forEach { (styleKey, label) ->
                     FilterChip(
                         selected = iconConfig.outlineStyle.equals(styleKey, ignoreCase = true),
@@ -2460,7 +2466,7 @@ fun IconCustomizationControls(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Outline Thickness", fontSize = 11.sp)
+                Text(stringResource(R.string.outline_thickness), fontSize = 11.sp)
                 Text("${String.format(java.util.Locale.US, "%.1f", iconConfig.outlineThickness)} dp", fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Slider(
@@ -2476,7 +2482,7 @@ fun IconCustomizationControls(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Outline Threshold", fontSize = 11.sp)
+                Text(stringResource(R.string.outline_threshold), fontSize = 11.sp)
                 Text("${(iconConfig.outlineThreshold * 100).toInt()}%", fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Slider(
@@ -2492,7 +2498,7 @@ fun IconCustomizationControls(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Icon Size", fontSize = 11.sp)
+                Text(stringResource(R.string.icon_size), fontSize = 11.sp)
                 Text("${iconConfig.iconSize.toInt()} dp", fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Slider(

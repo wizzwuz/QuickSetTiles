@@ -1,5 +1,9 @@
 package com.wizzwuz.quicksettiles.ui.create
 
+import androidx.compose.ui.res.stringResource
+
+import com.wizzwuz.quicksettiles.R
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -139,10 +143,10 @@ fun ActivityPickerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("App Activities Browser") },
+                title = { Text(stringResource(R.string.activity_picker_app_activities_browser)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.activity_picker_back))
                     }
                 }
             )
@@ -161,8 +165,8 @@ fun ActivityPickerScreen(
                     manuallyCollapsedApps = emptySet()
                     manuallyExpandedApps = emptySet()
                 },
-                label = { Text("Search apps & activities") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                label = { Text(stringResource(R.string.activity_picker_search_apps_activities)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.activity_picker_search)) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = {
@@ -170,7 +174,7 @@ fun ActivityPickerScreen(
                             manuallyCollapsedApps = emptySet()
                             manuallyExpandedApps = emptySet()
                         }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Clear")
+                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.activity_picker_clear))
                         }
                     }
                 },
@@ -189,7 +193,7 @@ fun ActivityPickerScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Tap to select and Long press to test",
+                    text = stringResource(R.string.activity_picker_tap_to_select_and_long_press_to_test),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -199,7 +203,7 @@ fun ActivityPickerScreen(
                     onClick = { showSystemApps = !showSystemApps },
                     label = {
                         Text(
-                            text = if (showSystemApps) "System: On" else "System: Off",
+                            text = if (showSystemApps) stringResource(R.string.activity_picker_system_on) else stringResource(R.string.activity_picker_system_off),
                             fontSize = 11.sp
                         )
                     },
@@ -235,7 +239,7 @@ fun ActivityPickerScreen(
                             modifier = Modifier.size(48.dp)
                         )
                         Text(
-                            text = "No apps or activities match \"$searchQuery\"",
+                            text = stringResource(R.string.activity_picker_no_apps_or_activities_match, searchQuery),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -244,7 +248,7 @@ fun ActivityPickerScreen(
                             manuallyCollapsedApps = emptySet()
                             manuallyExpandedApps = emptySet()
                         }) {
-                            Text("Clear search")
+                            Text(stringResource(R.string.main_clear_search))
                         }
                     }
                 }
@@ -344,7 +348,7 @@ fun ActivityPickerScreen(
                                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                         ) {
                                             Text(
-                                                text = "${item.matchingActivities.size} match",
+                                                text = stringResource(R.string.activity_picker_match, item.matchingActivities.size),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -354,7 +358,7 @@ fun ActivityPickerScreen(
 
                                     Icon(
                                         imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                                        contentDescription = if (isExpanded) "Collapse" else "Expand"
+                                        contentDescription = if (isExpanded) stringResource(R.string.activity_picker_collapse) else stringResource(R.string.activity_picker_expand)
                                     )
                                 }
 
@@ -376,7 +380,7 @@ fun ActivityPickerScreen(
                                             }
                                         } else if (displayedActivities.isEmpty()) {
                                             Text(
-                                                text = if (q.isNotBlank()) "No matching activities in this app" else "No declared activities found",
+                                                text = if (q.isNotBlank()) stringResource(R.string.activity_picker_no_matching_activities_in_this_app) else stringResource(R.string.activity_picker_no_declared_activities_found),
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.padding(8.dp)
@@ -384,7 +388,7 @@ fun ActivityPickerScreen(
                                         } else {
                                             if (q.isNotBlank() && item.matchingActivities.isNotEmpty() && allActivities != null && allActivities.size > item.matchingActivities.size) {
                                                 Text(
-                                                    text = "Showing ${item.matchingActivities.size} matching of ${allActivities.size} activities",
+                                                    text = stringResource(R.string.activity_picker_showing_matching_of_activities, item.matchingActivities.size, allActivities.size),
                                                     fontSize = 11.sp,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     fontWeight = FontWeight.SemiBold,
@@ -401,7 +405,7 @@ fun ActivityPickerScreen(
                                                                 if (!act.isExported && !isPrivateLaunchable && !isRootGranted) {
                                                                     Toast.makeText(
                                                                         context,
-                                                                        "Private activity: enable root or 'Private Activity Launchable' in Settings.",
+                                                                        context.getString(R.string.activity_picker_private_activity_enable_root_or_private_activity_lau),
                                                                         Toast.LENGTH_LONG
                                                                     ).show()
                                                                 } else {
@@ -412,7 +416,7 @@ fun ActivityPickerScreen(
                                                                 if (!act.isExported && !isPrivateLaunchable && !isRootGranted) {
                                                                     Toast.makeText(
                                                                         context,
-                                                                        "Launch test failed: enable root or 'Private Activity Launchable' in Settings.",
+                                                                        context.getString(R.string.activity_picker_launch_test_failed_enable_root_or_private_activity_l),
                                                                         Toast.LENGTH_LONG
                                                                     ).show()
                                                                     return@combinedClickable
@@ -428,13 +432,13 @@ fun ActivityPickerScreen(
                                                                     result.onSuccess { msg ->
                                                                         Toast.makeText(
                                                                             context,
-                                                                            "Testing: $msg",
+                                                                            context.getString(R.string.activity_picker_testing, msg),
                                                                             Toast.LENGTH_SHORT
                                                                         ).show()
                                                                     }.onFailure { err ->
                                                                         Toast.makeText(
                                                                             context,
-                                                                            "Launch test failed: ${err.message}",
+                                                                            context.getString(R.string.activity_picker_launch_test_failed, err.message ?: ""),
                                                                             Toast.LENGTH_LONG
                                                                         ).show()
                                                                     }
@@ -471,7 +475,7 @@ fun ActivityPickerScreen(
                                                                 isPrivateLaunchable ->
                                                                     "Shizuku" to MaterialTheme.colorScheme.primary
                                                                 else ->
-                                                                    "Off" to MaterialTheme.colorScheme.error
+                                                                    stringResource(R.string.activity_picker_off) to MaterialTheme.colorScheme.error
                                                             }
                                                             Surface(
                                                                 shape = RoundedCornerShape(4.dp),
@@ -493,7 +497,7 @@ fun ActivityPickerScreen(
                                                                 modifier = Modifier.padding(start = 4.dp)
                                                             ) {
                                                                 Text(
-                                                                    text = "Public",
+                                                                    text = stringResource(R.string.activity_picker_public),
                                                                     fontSize = 9.sp,
                                                                     fontWeight = FontWeight.Bold,
                                                                     color = MaterialTheme.colorScheme.primary,
